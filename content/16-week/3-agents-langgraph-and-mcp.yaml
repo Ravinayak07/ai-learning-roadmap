@@ -1,0 +1,83 @@
+# 16-week route, Phase 3: Agents, LangGraph and MCP
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r3
+phase: 3
+marker: "3"
+label: Phase 3
+title: Agents, LangGraph and MCP
+when: Weeks 7–10
+milestone: agents
+intro: Design agents with clear roles, tool permissions and checkpoints, build durable multi-step agents with LangGraph, expose tools through MCP, and package workflows as skills.
+courses:
+  - num: "17"
+    title: Agents and Workflows
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/agents-and-workflows-y0qoc
+    topics: Directing structured agent tasks, context, boundaries, checkpoints, human oversight and review.
+    when: Week 7
+    practice: Sketch deterministic workflows vs agent-driven task paths.
+    recommendation: More about directing agent work than implementing a custom SDK.
+    action: Learn briefly
+  - num: "18"
+    title: Design and Build Agentic Systems
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/design-and-build-agentic-systems-k5uke
+    topics: Agent roles, tool permissions, execution handoffs, coordination and safety guardrails.
+    when: Week 7
+    practice: Design an agent with tool policy, role boundaries and escalation rules.
+    recommendation: Key OpenAI API builder course; pair with LangGraph.
+    action: Complete + learn deeply
+  - num: "19"
+    title: Introduction to LangGraph
+    provider: LangChain Academy
+    url: https://academy.langchain.com/courses/intro-to-langgraph
+    topics: State graphs, conditional edges, reducers, checkpoints, memory, HITL, persistence, subgraphs and interrupts.
+    when: Weeks 7–9
+    practice: Create a durable multi-step agent that can pause, resume and retry after tool failures.
+    recommendation: Master state semantics, not exact framework syntax.
+    action: Complete + learn deeply
+  - num: "20"
+    title: Introduction to Model Context Protocol
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-model-context-protocol
+    topics: MCP clients / servers, tools, resources, prompts and Python SDK integration.
+    when: Week 10
+    practice: Create and inspect a local MCP server exposing a read-only tool.
+    recommendation: One of the best short first-principles MCP resources.
+    action: Complete
+  - num: "21"
+    title: Hugging Face — MCP Course + MCP Specification
+    links:
+      - text: Hugging Face — MCP Course
+        url: https://huggingface.co/learn/mcp-course/en/unit0/introduction
+      - text: MCP Specification
+        url: https://modelcontextprotocol.io/
+    topics: MCP primitives, lifecycle, tools and resources, client integration and server deployment.
+    when: Week 10
+    practice: "**Project 3 — FinTech Operations Agent:** `query_database`, `generate_upi_qr`, `fetch_exchange_rate`, `send_email_report`."
+    recommendation: Start with read-only data; gate emails, payments and destructive operations behind approval.
+    action: Complete + learn deeply
+  - num: "22"
+    title: MCP Advanced Topics
+    provider: Anthropic
+    url: https://academy.claude.com/courses/model-context-protocol-advanced-topics
+    topics: "Advanced MCP: sampling, roots, notifications and protocol flows."
+    when: Week 10
+    practice: Extend the MCP server with one advanced protocol feature.
+    recommendation: Understand when advanced features matter; avoid memorizing rarely used messages.
+    action: Learn briefly
+  - num: "23"
+    title: Introduction to Agent Skills
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-agent-skills
+    topics: Reusable skill instructions, packaging, activation, sharing and troubleshooting.
+    when: Week 10
+    practice: Define a repeatable skill that encodes a useful agent task.
+    recommendation: "Distinct from MCP tools: skills convey workflow knowledge."
+    action: Complete
+project:
+  title: Project 3 — Autonomous FinTech Operations Agent
+  when: Weeks 7–10
+  credible: Durable graph / state control, safe MCP server, multi-step reporting tools, read-only query permissions and approval gates.
+  checkpoint: Demonstrate failed-tool recovery, replayable traces and approval before sending reports.

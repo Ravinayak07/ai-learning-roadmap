@@ -1,0 +1,26 @@
+name: Outdated content
+description: Advice, a course or a tool on the roadmap that's no longer current.
+title: "Outdated: "
+labels: ["outdated"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where it is
+      description: The route and stage, or the page.
+      placeholder: 16-week route, Phase 3
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's out of date
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What's true now
+      description: Include a link to an official source, such as release notes or the provider's docs.
+    validations:
+      required: true

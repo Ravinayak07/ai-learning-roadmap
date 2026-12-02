@@ -1,0 +1,31 @@
+# The 16-week Agent Engineering route: the route card on the Start page and route-wide text.
+# Stages live in the numbered files next to this one; optional catalog courses in optional-courses.yaml.
+
+name: Agent Engineering
+length: 16 weeks
+length_short: 16 weeks
+start_label: Start the 16-week route
+best_for: you can code and want to build LLM apps and AI agents soon.
+summary: Courses from OpenAI Academy, Anthropic Academy, Hugging Face, LangChain Academy and DeepLearning.AI, plus official docs, with one portfolio project per phase.
+pace: 16 weeks of core work, at a flexible pace. Short courses fit into spare time; the projects matter most.
+cross_text: Want the theory behind this? The 15-month route covers it from first principles.
+goal: Learn AI fundamentals, agent architecture, RAG, MCP, multi-agent systems, evaluation and deployment — without becoming dependent on a single framework.
+important: This is a **16-week core roadmap**, *not* a promise that every catalog course can be completed deeply in 16 weeks. Optional and duplicate material is explicitly marked so the full catalog doesn't derail the main projects. Your project work matters more than badge completion.
+last_reviewed: 18 October 2026. Official course catalogs evolve; check links and curricula before starting.
+legend:
+  - action: Complete + learn deeply
+    what: Finish the course and exercises, rebuild concepts yourself, and apply them to the phase project.
+    counts_toward_16_weeks: "**Yes: core priority.**"
+  - action: Complete
+    what: Finish lessons and hands-on exercises; take assessment if useful.
+    counts_toward_16_weeks: Yes, usually short.
+  - action: Learn deeply (selected docs)
+    what: Study only the relevant technical sections thoroughly and implement them.
+    counts_toward_16_weeks: Yes.
+  - action: Learn briefly
+    what: Skim key sections, take concise notes, and skip redundant exercises.
+    counts_toward_16_weeks: Fit into spare time.
+  - action: Skip for now
+    what: Keep it listed for completeness; do not spend study time unless your goals change.
+    counts_toward_16_weeks: "**No.**"
+optional_intro: These entries cover the additional Anthropic and OpenAI Academy offerings beyond the core engineering track. They're listed for a complete picture of both catalogs, **not** because you need to finish them.

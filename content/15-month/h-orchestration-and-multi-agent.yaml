@@ -1,0 +1,246 @@
+# 15-month route, Stage H: Orchestration and multi-agent
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (H1, H2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: H
+title: Orchestration and multi-agent
+phase: Phases 7 and 8
+when: Months 8–9
+hours: about 10 hours
+milestone: multi
+why: Real agents must pause for a human, survive crashes and resume without redoing side effects. And sometimes, though less often than the hype suggests, one agent isn't enough.
+model: A framework is a state-machine runtime, an LLM client, a tool registry and a persistence layer. Find those four parts and you understand any framework. Multi-agent is a trade-off, not a level-up.
+ideas:
+  - "Concepts before frameworks: typed state, nodes, edges, reducers, checkpoints and interrupts."
+  - "A ReAct agent is just a two-node cyclic graph: llm ↔ tools. Graphs and agents aren't opposites."
+  - A checkpoint is a save point. It must record pending tool calls and which side effects already happened.
+  - The main benefit of multiple agents is context isolation. The costs are many times the tokens and information lost at every handoff.
+  - Parallel agents suit independent, read-heavy work like research. Dependent or write-heavy work stays sequential.
+steps:
+  - id: H1
+    title: Statecharts.dev
+    url: https://statecharts.dev/
+    type: Article
+    time: 1 hr
+  - id: H2
+    title: AI Agents in LangGraph
+    by: DeepLearning.AI
+    url: https://www.deeplearning.ai/courses/ai-agents-in-langgraph
+    type: Course
+    time: 1.5 hrs
+    note: Builds the agent in plain Python first, then in LangGraph.
+  - id: H3
+    title: Introduction to LangGraph
+    by: LangChain Academy
+    url: https://academy.langchain.com/courses/intro-to-langgraph
+    type: Course
+    time: 6 hrs
+  - id: H4
+    title: Two views on multi-agent
+    type: Articles
+    time: 1 hr
+    note: Read them back to back. Both are right in their own context.
+    links:
+      - text: "Anthropic: Multi-agent research system"
+        url: https://www.anthropic.com/research/multi-agent-research-system
+      - text: "Cognition: Don't Build Multi-Agents"
+        url: https://cognition.com/blog/dont-build-multi-agents
+project:
+  title: A mini graph runtime
+  text: "About 200 lines: typed state, nodes, conditional edges, reducers, a SQLite checkpointer and interrupt/resume. Build a ticket-triage workflow on it. Then kill the process at random nodes: resuming must never repeat a side effect."
+check:
+  - You can explain interrupt and resume without looking at docs.
+  - You can map any new framework to the four parts within an hour.
+  - For any multi-agent design, you can name what context each agent has, what crosses each boundary, who verifies, and the cost against a single agent.
+skip: Learning every framework, LangChain's LCEL, CrewAI role-play, simulated agent “companies”, A2A details.
+going_further:
+  - phase: 7
+    name: Orchestration
+    after_this_stage: make agents resumable, auditable and controllable; pick up any framework in a day; and decide when *not* to use one.
+    project_ideas:
+      - "**Write a mini graph runtime (~200 lines):** typed state, nodes, conditional edges, reducers, a SQLite checkpointer, interrupt/resume. Build a ticket-triage workflow on it."
+      - Port it to LangGraph and one loop-style SDK. Write one page on what each abstracted, hid or complicated.
+      - "**Crash test:** kill the process at random nodes. Resume must not double-execute side effects."
+      - "**Real HITL:** an approval step that waits hours for a human in a web UI, then resumes."
+    misconceptions:
+      - |-
+        "You need LangChain to build agents."
+      - |-
+        "Frameworks make agents reliable." Reliability comes from evals, context design and tool design.
+      - |-
+        "Checkpointing = saving chat history." It must also capture pending tool calls, side effects already performed, and the next node.
+    more_resources:
+      - group: Start here (concepts before frameworks)
+        resources:
+          - name: Statecharts.dev
+            url: https://statecharts.dev/
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 1 hr
+            why: A friendly explanation of state machines and statecharts, and why explicit states tame complex behavior. Framework-free.
+          - name: Temporal — The definitive guide to Durable Execution
+            url: https://temporal.io/blog/what-is-durable-execution
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: What "durable execution" means and why long-running processes need it.
+          - name: Martin Fowler — Event Sourcing
+            url: https://martinfowler.com/eaaDev/EventSourcing.html
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 30 min
+            why: The pattern behind replayable agent state.
+          - name: DeepLearning.AI — AI Agents in LangGraph
+            url: https://www.deeplearning.ai/courses/ai-agents-in-langgraph
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~1.5 hrs
+            why: "**Builds an agent from scratch in plain Python first, then rebuilds it in LangGraph.** Exactly the concept → framework path this roadmap recommends."
+      - group: Core
+        resources:
+          - name: LangChain Academy — Introduction to LangGraph
+            url: https://academy.langchain.com/courses/intro-to-langgraph
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~6 hrs
+            why: State, nodes, edges, memory, human-in-the-loop, with exercises.
+          - title: "**LangGraph concept docs:** [Graph API (state, nodes, edges, reducers)](https://docs.langchain.com/oss/python/langgraph/graph-api), [Persistence / checkpoints](https://docs.langchain.com/oss/python/langgraph/persistence), [Interrupts (HITL)](https://docs.langchain.com/oss/python/langgraph/interrupts)"
+            meta:
+              - Docs
+              - Intermediate
+              - Free
+            why: Among the clearest write-ups of these concepts, even if you never use LangGraph.
+          - name: Anthropic Cookbook — agent patterns
+            url: https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents
+            meta:
+              - Notebooks
+              - Beginner–Intermediate
+              - Free
+            why: The workflow patterns (chaining, routing, orchestrator–workers, evaluator–optimizer) in plain code.
+          - title: "**[OpenAI Agents SDK docs](https://openai.github.io/openai-agents-python/)** ([repo](https://github.com/openai/openai-agents-python))"
+            meta:
+              - Docs
+              - Beginner
+              - Free
+            why: "A small loop-style SDK: agents, tools, handoffs, guardrails, sessions, tracing."
+          - title: "**[Claude Agent SDK docs](https://code.claude.com/docs/en/agent-sdk/overview)** and **[Building agents with the Claude Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk)**"
+            meta:
+              - Docs + Article
+              - Intermediate
+              - Free
+            why: "The Claude Code harness as a library: tools, hooks, permissions, sub-agents, compaction."
+      - group: Go deeper / other frameworks to compare
+        resources:
+          - title: "**[Pydantic AI](https://pydantic.dev/docs/ai/overview/)**, **[Google ADK](https://adk.dev/)**, **[Microsoft Agent Framework](https://github.com/microsoft/agent-framework)**, **[LangGraph repo](https://github.com/langchain-ai/langgraph)**"
+            meta:
+              - Docs/Repos
+              - Intermediate
+              - Free
+            why: Map each to the four parts.
+          - name: Temporal documentation
+            url: https://docs.temporal.io/
+            meta:
+              - Docs
+              - Intermediate
+              - Free
+            why: For production-grade durable agents.
+          - name: Pregel paper (Google)
+            url: https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/
+            meta:
+              - Paper
+              - Advanced
+              - Free
+            why: The super-step execution model behind LangGraph.
+  - phase: 8
+    name: Multi-agent
+    after_this_stage: decide with evidence whether a problem needs multiple agents, and design delegation, communication and verification when it does.
+    project_ideas:
+      - "**Bake-off:** a single research agent vs an orchestrator with three parallel search sub-agents, on 20 questions. Record quality, tokens, latency and cost. Write down *when* multi-agent won."
+      - "**Handoff support system:** triage → billing / tech / refunds. Run 50 conversations, including topic switches mid-conversation."
+      - "**Parallel writers:** two coding sub-agents on the same repo in parallel vs sequentially. Then fix the conflicts with worktrees, locks or partitioning."
+      - Implement agent-as-tool and handoff from scratch, about 100 lines each.
+    misconceptions:
+      - |-
+        "More agents = smarter."
+      - |-
+        "CEO/CTO persona agents build better software." Specialization comes from tools and context, not titles.
+      - |-
+        "Agents chatting freely will converge."
+      - |-
+        "Multi-agent is the advanced version of single-agent." It's a trade-off, not a level-up.
+    more_resources:
+      - group: Start here
+        resources:
+          - name: Anthropic — How we built our multi-agent research system
+            url: https://www.anthropic.com/research/multi-agent-research-system
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 45 min
+            why: "The best real-world case study: orchestrator–workers, delegation prompts, token economics, evaluation."
+          - name: Cognition — Don't Build Multi-Agents
+            url: https://cognition.com/blog/dont-build-multi-agents
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 20 min
+            why: "The counter-argument: context sharing and conflicting decisions. **Read right after the Anthropic post.**"
+          - title: "**[Maarten Grootendorst — A Visual Guide to LLM Agents](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents)** (multi-agent section)"
+            meta:
+              - Article
+              - Beginner
+              - Free
+            why: Diagrams of the common topologies.
+      - group: Core
+        resources:
+          - name: Why Do Multi-Agent LLM Systems Fail? (MAST taxonomy)
+            url: https://arxiv.org/abs/2503.13657
+            meta:
+              - Paper
+              - Intermediate
+              - Free
+              - 1.5 hrs
+            why: An empirical taxonomy of multi-agent failures. Very practical.
+          - name: OpenAI Agents SDK — Handoffs
+            url: https://openai.github.io/openai-agents-python/handoffs/
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 20 min
+            why: Handoffs vs agents-as-tools, concretely.
+          - name: OpenAI Swarm (educational repo)
+            url: https://github.com/openai/swarm
+            meta:
+              - Repo
+              - Beginner
+              - Free
+            why: A tiny, readable implementation of handoffs. It's deprecated for production, which makes it ideal for learning.
+          - name: Claude Code — Sub-agents
+            url: https://code.claude.com/docs/en/sub-agents
+            meta:
+              - Docs
+              - Beginner
+              - Free
+            why: Context isolation through sub-agents, shown in a widely used coding agent.
+      - group: Go deeper
+        resources:
+          - name: A2A (Agent2Agent) Protocol
+            url: https://a2a-protocol.org/
+            meta:
+              - Spec
+              - Intermediate
+              - Free
+            why: Awareness only, unless you're building agents that talk across organizations.

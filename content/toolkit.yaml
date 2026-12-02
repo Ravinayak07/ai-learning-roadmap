@@ -1,0 +1,82 @@
+# The Toolkit page, top to bottom.
+
+habits:
+  - habit: One hour of watching or reading, then one to two hours of doing.
+    why: Passive consumption feels like progress but rarely sticks.
+  - habit: Type every line of a code-along video yourself.
+    why: The next day, rebuild it from a blank file without looking. The gaps you hit are exactly what you haven't learned yet.
+  - habit: "After every resource, write three lines:"
+    why: the core idea in one sentence, what would break if this concept didn't exist, and an experiment that would test it.
+  - habit: Predict before you run.
+    why: Keep a log of predictions against outcomes. When your predictions start coming true, you understand the topic.
+  - habit: "The Feynman test:"
+    why: explain the idea simply to a non-technical friend, then in detail to an engineer. If either needs hand-waving, go back.
+  - habit: Keep a learning log.
+    why: Date, resource, summary, open questions, experiment results. Over a year it becomes your portfolio.
+  - habit: "The 30-minute rule:"
+    why: struggle alone for 30 minutes, then ask for help. Less and you don't learn; much more and you lose momentum.
+strategy:
+  - cadence: 80% of learning time
+    activity: Fundamentals, architecture, system design and phase projects.
+    rule: Protect deep work.
+  - cadence: 10% of learning time
+    activity: Follow significant AI model / tool / protocol updates.
+    rule: Avoid daily FOMO.
+  - cadence: 10% of learning time
+    activity: Try one new idea against an existing benchmark or project.
+    rule: Adopt it only when evidence justifies the change.
+  - cadence: Every 4 weeks
+    activity: Review the remaining roadmap against official catalogs and your own progress.
+    rule: Update tools; don't restart from zero.
+  - cadence: After each phase
+    activity: Document design, tests, limitations, performance and trade-offs in GitHub.
+    rule: Build proof of engineering ability, not only badges.
+golden_rule: Master the concepts. Understand the architecture. Learn the frameworks. Never depend on a single tool.
+prompts:
+  - Quiz me with 5 questions on attention. Wait for my answers before revealing yours, then point out my gaps.
+  - "Explain KV caching at four levels: a simple analogy, the engineering view, what happens under the hood, and the trade-offs."
+  - "Here is my understanding of X: … Find the errors and the most important thing I'm missing."
+  - I'm reading [paper]. Explain section 3 assuming I understand transformers but not reinforcement learning.
+  - Suggest a small experiment (under 2 hours) that would prove whether I really understand Y.
+  - Review my agent's trace and ask me Socratic questions about why it failed. Don't tell me the answer.
+prompts_note: During the from-scratch projects (Stages B–D and the Stage G agent), don't ask AI to write the project for you. Let it explain; you type.
+paper_steps:
+  - "Find the friendly version first: a blog post, video or illustrated guide."
+  - "First pass, 15 minutes: title, abstract, figures, conclusion. Decide whether it deserves more time."
+  - "Second pass, about an hour: introduction, method, main results. Skip the proofs and look up unfamiliar terms."
+  - "Third pass, key papers only: reproduce one small result or build a toy version."
+paper_questions:
+  - What problem does it solve?
+  - What's the key idea?
+  - What's the evidence?
+  - What are the limitations?
+  - Would it change how I'd architect a system?
+xray:
+  - topic: Control flow
+    questions: Who decides the next step, code or model? Where are the boundaries?
+  - topic: State
+    questions: What's in it, where is it stored, and can it be saved and resumed?
+  - topic: Context
+    questions: What exactly is in the window at step N? How is it built, what's the budget, when does compaction happen, and is the prefix cache-stable?
+  - topic: Tools
+    questions: "For each tool: risk class, whose credentials, validation, timeout, idempotency, output size."
+  - topic: Memory
+    questions: What's written, when and by whom? How is it retrieved, corrected and deleted? What are the scopes?
+  - topic: Planning
+    questions: Implicit or explicit? Where's the plan stored? Can it re-plan?
+  - topic: Termination
+    questions: What are all the stop conditions, and what happens on each? Who verifies “done”?
+  - topic: Failure
+    questions: What happens when the model, a tool or the provider fails? Retries, fallbacks, escalation?
+  - topic: Humans
+    questions: Where are the approval points? What can humans edit? How is approval fatigue avoided?
+  - topic: Security
+    questions: Is the lethal trifecta present? What are the untrusted inputs? Egress? Sandbox? Permissions at retrieval?
+  - topic: Evaluation
+    questions: What defines success? How is it measured offline and online? pass^k?
+  - topic: Observability
+    questions: Can any run be reconstructed exactly and replayed?
+  - topic: Economics
+    questions: What's the cost per successful task? Where do the tokens go? What's the latency budget?
+  - topic: Evolution
+    questions: Which parts exist only to compensate for today's model weaknesses? What breaks on a model upgrade?

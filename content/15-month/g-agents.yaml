@@ -1,0 +1,306 @@
+# 15-month route, Stage G: Agents
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (G1, G2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: G
+title: Agents
+phase: Phase 6 (the core)
+when: Months 6–7
+hours: about 15 hours
+milestone: agents
+why: "The heart of the roadmap: how an agent actually runs, and where the real engineering lives."
+model: An agent is a while-loop around a stateless LLM. The model chooses the next action; the harness owns state, context, execution, safety and stopping. The model proposes, the harness disposes.
+ideas:
+  - Who decides the control flow? If you can draw the flowchart before the request arrives, build a workflow, not an agent.
+  - "The loop itself is about 30 lines. The engineering is in what it calls: context building, tools, policy, checkpoints and stop conditions."
+  - "Context engineering is the central skill: write notes outside the window, select just in time, compress history, isolate work in sub-agents."
+  - "Memory comes in kinds: working (the context), episodic (what happened), semantic (facts) and procedural (skills and prompts)."
+  - Tools are the agent's interface. Keep them few and task-shaped, with clear descriptions and errors the model can act on.
+  - “The model stopped” doesn't mean “the task is done”. Verify externally, cap steps and cost, detect loops.
+steps:
+  - id: G1
+    title: How to Build an Agent
+    by: Thorsten Ball
+    url: https://ampcode.com/notes/how-to-build-an-agent
+    type: Article + code
+    time: 2 hrs
+    note: Then build your own.
+  - id: G2
+    title: Building Effective Agents
+    by: Anthropic
+    url: https://www.anthropic.com/research/building-effective-agents
+    type: Article
+    time: 30 min
+  - id: G3
+    title: A Visual Guide to LLM Agents, again
+    by: Maarten Grootendorst
+    url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
+    type: Article
+    time: 1 hr
+  - id: G4
+    title: AI Agents Course, Unit 1
+    by: Hugging Face
+    url: https://huggingface.co/learn/agents-course
+    type: Course
+    time: 4 hrs
+  - id: G5
+    title: Context and tools
+    by: Anthropic
+    type: Articles
+    time: 1.5 hrs
+    links:
+      - text: Effective context engineering
+        url: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+      - text: Writing effective tools
+        url: https://www.anthropic.com/research/writing-tools-for-agents
+  - id: G6
+    title: When context goes wrong
+    type: Articles
+    time: 1.25 hrs
+    links:
+      - text: "Manus: Context engineering lessons"
+        url: https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus
+      - text: "Drew Breunig: How Long Contexts Fail"
+        url: https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html
+  - id: G7
+    title: 12-Factor Agents
+    by: HumanLayer
+    url: https://github.com/humanlayer/12-factor-agents
+    type: Guide
+    time: 1.5 hrs
+  - id: G8
+    title: Read the source of mini-swe-agent
+    url: https://github.com/SWE-agent/mini-swe-agent
+    type: Code
+    time: 2 hrs
+note: "Type this stage's project yourself. After it, use coding agents freely: by then you can review what they write, which is the whole point."
+project:
+  title: The framework-free agent
+  text: "The most important project in the roadmap. A CLI coding agent that fixes simple bugs in a small repo with failing tests. Tools: read_file, edit_file, run_command (in Docker) and grep. Add a step limit, cost tracking, JSONL traces, errors returned as observations, and an approval gate on writes and commands."
+check:
+  - You can write a working agent loop from memory in under an hour, in any language, against any provider.
+  - "You can look at a failed trace and name the root cause: context, tool design, model capability or a harness bug."
+  - You can defend “workflow or agent?” with cost, latency and reliability arguments.
+  - You can say exactly what's in the context window at step 7 of your agent.
+skip: Tree of Thoughts and MCTS agents, cognitive-architecture philosophy, AutoGPT and BabyAGI, framework abstractions.
+going_further:
+  - phase: 6
+    after_this_stage: build a working agent from scratch in any language with any provider; explain every line of its context window at any step; and debug a failed run from its trace.
+    project_ideas:
+      - |-
+        **The framework-free agent, the most important project in this roadmap.** Target: it fixes simple bugs in a small repo with failing tests. It should have:
+        - a CLI coding agent;
+        - tools: `read_file`, `edit_file` (string replace), `run_command` in Docker, `grep`;
+        - max steps and cost tracking;
+        - JSONL traces;
+        - errors returned as observations;
+        - an approval gate on writes and commands.
+      - |-
+        **Context ablations** on that agent:
+        - no compaction vs compaction at 50% of the window vs clearing tool results;
+        - adding 40 irrelevant tools;
+        - planting a stale "fact" in memory.
+        Measure success, tokens and cost for each.
+      - |-
+        **Cross-session memory** for a personal assistant: semantic facts with update/delete conflict resolution, plus episodic session summaries. **Write 30 multi-session evals** covering:
+        - correct recall;
+        - correct *updating* ("I moved to Bangalore");
+        - no inappropriate recall.
+      - "**Planning ablation:** plain ReAct vs a todo-list tool vs plan-execute-replan, on the same task set."
+      - "**Reflection with and without a verifier:** self-critique alone vs critique with test results."
+      - "**Failure injection:** 20% random tool errors, timeouts and garbage output. Measure recovery, then add loop detection."
+    misconceptions:
+      - |-
+        "Autonomous means less engineering." It means more.
+      - |-
+        "ReAct is something you install."
+      - |-
+        "Reflection makes agents self-improving." Only with real feedback.
+      - |-
+        "More autonomy is better." Autonomy is a *cost* you pay for flexibility.
+      - |-
+        "Planning is a separate module." It's usually a prompt plus a todo list in state.
+      - |-
+        "Memory = vector DB."
+      - |-
+        "Agent failures are model failures." Most are context or tool-design failures.
+    more_resources:
+      - group: Start here
+        resources:
+          - name: Thorsten Ball — How to Build an Agent
+            url: https://ampcode.com/notes/how-to-build-an-agent
+            meta:
+              - Article + Code
+              - Beginner
+              - Free
+              - 1–2 hrs
+            why: "Builds a working code-editing agent in a few hundred lines. **The best first read on agents**: it shows there's no magic, just a loop, tools and a model."
+          - name: Anthropic — Building Effective Agents
+            url: https://www.anthropic.com/research/building-effective-agents
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: Workflows vs agents, and the five workflow patterns with diagrams. **Read it three times** during this phase.
+          - name: Maarten Grootendorst — A Visual Guide to LLM Agents
+            url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 1 hr
+            why: Memory, tools, planning, reflection and ReAct in diagrams.
+          - name: Hugging Face — AI Agents Course
+            url: https://huggingface.co/learn/agents-course
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~20 hrs total (do Unit 1 first)
+            why: Framework-agnostic fundamentals (thought → action → observation), then hands-on units.
+          - name: DeepLearning.AI — Agentic AI (Andrew Ng)
+            url: https://www.deeplearning.ai/courses/agentic-ai
+            meta:
+              - Course
+              - Beginner
+              - check site for pricing
+            why: Reflection, tool use, planning, multi-agent, and evals / error analysis for agents, taught step by step.
+          - name: Microsoft — AI Agents for Beginners
+            url: https://github.com/microsoft/ai-agents-for-beginners
+            meta:
+              - Course repo
+              - Beginner
+              - Free
+            why: Short lessons on agentic design patterns, tool use, agentic RAG, planning, multi-agent and trustworthy agents.
+          - title: |-
+              **Simon Willison — [on the definition of "agent"](https://simonwillison.net/2025/Sep/18/agents/)** and **[Designing agentic loops](https://simonwillison.net/2025/Sep/30/designing-agentic-loops/)**
+            meta:
+              - Articles
+              - Beginner
+              - Free
+              - 30 min
+            why: Clear thinking on what agents are and how to set them up safely.
+      - group: Core
+        resources:
+          - name: Anthropic — Effective context engineering for AI agents
+            url: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 45 min
+            why: "**The key read for 6.4.** Compaction, note-taking, just-in-time retrieval, sub-agents."
+          - name: Anthropic — Writing effective tools for AI agents
+            url: https://www.anthropic.com/research/writing-tools-for-agents
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 45 min
+            why: Tool design principles plus using evals to improve tools.
+          - name: Anthropic — Equipping agents for the real world with Agent Skills
+            url: https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 20 min
+            why: Progressive disclosure of procedural knowledge.
+          - name: Anthropic — Effective harnesses for long-running agents
+            url: https://www.anthropic.com/research/effective-harnesses-for-long-running-agents
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 30 min
+            why: How to keep agents on track across very long tasks.
+          - name: Anthropic — Code execution with MCP
+            url: https://www.anthropic.com/research/code-execution-with-mcp
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 20 min
+            why: Code-as-action to cut token use with large tool sets.
+          - name: "Manus — Context Engineering for AI Agents: Lessons from Building Manus"
+            url: https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 30 min
+            why: KV-cache-aware design, keeping errors in context, recitation.
+          - name: 12-Factor Agents (HumanLayer)
+            url: https://github.com/humanlayer/12-factor-agents
+            meta:
+              - Guide
+              - Intermediate
+              - Free
+              - 1–2 hrs
+            why: "Production principles: own your prompts, own your context window, agents as stateless reducers, pause/resume."
+          - title: "**Drew Breunig — [How Long Contexts Fail](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html)** and **[How to Fix Your Context](https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html)**"
+            meta:
+              - Articles
+              - Beginner–Intermediate
+              - Free
+              - 40 min
+            why: The named failure modes and their fixes.
+          - name: Lance Martin — Context Engineering for Agents
+            url: https://rlancemartin.github.io/2025/06/23/context_engineering/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 30 min
+            why: The write / select / compress / isolate framework.
+          - name: Lilian Weng — LLM Powered Autonomous Agents
+            url: https://lilianweng.github.io/posts/2023-06-23-agent/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 1 hr
+            why: The classic overview of planning, memory and tool use.
+          - name: Chip Huyen — Agents
+            url: https://huyenchip.com/2025/01/07/agents.html
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 1 hr
+            why: Tools, planning, failure modes and evaluation (adapted from her book).
+          - name: OpenAI — A Practical Guide to Building Agents (PDF)
+            url: https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
+            meta:
+              - Guide
+              - Beginner–Intermediate
+              - Free
+              - 45 min
+            why: Another vendor's framing of the same ideas. Useful for triangulating.
+      - group: Code to read
+        note: (read the loop, the tool definitions and the context management)
+        resources:
+          - name: mini-swe-agent
+            url: https://github.com/SWE-agent/mini-swe-agent
+            why: a tiny agent that's still competitive on SWE-bench. **Start here.**
+          - name: smolagents (Hugging Face)
+            url: https://github.com/huggingface/smolagents
+            why: small and readable; code-as-action agents.
+          - title: "**[OpenAI Codex CLI](https://github.com/openai/codex)** and **[Gemini CLI](https://github.com/google-gemini/gemini-cli)**"
+            why: real production coding-agent harnesses.
+          - title: "**[Aider](https://github.com/Aider-AI/aider)** and **[OpenHands](https://github.com/OpenHands/OpenHands)**"
+            why: mature open-source coding agents.
+      - group: Papers
+        note: (the Library lists them in reading order)
+        resources:
+          - title: "[ReAct](https://arxiv.org/abs/2210.03629)"
+          - title: "[Reflexion](https://arxiv.org/abs/2303.11366)"
+          - title: "[Toolformer](https://arxiv.org/abs/2302.04761)"
+          - title: "[Generative Agents](https://arxiv.org/abs/2304.03442)"
+          - title: "[MemGPT](https://arxiv.org/abs/2310.08560)"
+          - title: "[CoALA](https://arxiv.org/abs/2309.02427) (the memory taxonomy)"
+          - title: "[SWE-agent](https://arxiv.org/abs/2405.15793) (the ACI)"
+          - title: "[CodeAct](https://arxiv.org/abs/2402.01030)"
+          - title: "[LLMs Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798)"
+          - title: "Optional: [Tree of Thoughts](https://arxiv.org/abs/2305.10601), [Plan-and-Solve](https://arxiv.org/abs/2305.04091), [ReWOO](https://arxiv.org/abs/2305.18323), [LLMCompiler](https://arxiv.org/abs/2312.04511), [Self-Consistency](https://arxiv.org/abs/2203.11171)"

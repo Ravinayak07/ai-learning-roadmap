@@ -1,0 +1,76 @@
+# 15-month route, Stage A: See the big picture
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (A1, A2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: A
+title: See the big picture
+phase: Before Phase 1
+when: Before you start
+hours: about 2 hours
+milestone: orient
+why: Before any theory, get a feel for what an LLM is, how it's trained and where agents fit, so every later stage has somewhere to land.
+model: "An LLM is a stateless function: tokens in, a probability distribution over the next token out. Everything else is software that decides which tokens go in and what to do with the tokens that come out."
+ideas:
+  - The model remembers nothing between calls. Anything it seems to remember, code put back into its input.
+  - The model never executes anything. It writes text that asks for an action, and your code decides whether that action happens.
+  - Your instructions and the data it reads are all just tokens in one sequence. That's why prompt injection exists.
+  - "Agent = model + harness. Much of what feels smart in Claude Code or Codex is the harness: tool design, context management, permissions and loop control."
+steps:
+  - id: A1
+    title: Intro to Large Language Models
+    by: Andrej Karpathy
+    url: https://www.youtube.com/watch?v=zjkBMFhNj_g
+    type: Video
+    time: 1 hr
+  - id: A2
+    title: Large Language Models explained briefly
+    by: 3Blue1Brown
+    url: https://www.youtube.com/watch?v=LPZh9BOjkQs
+    type: Video
+    time: 8 min
+  - id: A3
+    title: A Visual Guide to LLM Agents
+    by: Maarten Grootendorst
+    url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
+    type: Article
+    time: 1 hr
+    note: Skim it now. You'll re-read it in Stage G.
+check:
+  - You can explain why a chatbot seems to remember you when the model itself doesn't.
+  - You can point at any agent and say which parts are the model and which are ordinary software.
+big_picture:
+  - group: Start here
+    resources:
+      - name: Andrej Karpathy — Intro to Large Language Models (1-hour talk)
+        url: https://www.youtube.com/watch?v=zjkBMFhNj_g
+        meta:
+          - Video
+          - Beginner
+          - Free
+          - 1 hr
+        why: The friendliest overview of what LLMs are, how they're trained, the "LLM OS" idea and LLM security. Watch this first so you know where the roadmap is heading.
+      - name: 3Blue1Brown — Large Language Models explained briefly
+        url: https://www.youtube.com/watch?v=LPZh9BOjkQs
+        meta:
+          - Video
+          - Beginner
+          - Free
+          - 8 min
+        why: A short, beautiful teaser.
+      - name: Maarten Grootendorst — A Visual Guide to LLM Agents
+        url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
+        meta:
+          - Article
+          - Beginner
+          - Free
+          - 1 hr
+        why: About 60 diagrams covering memory, tools, planning, ReAct and multi-agent. A perfect preview of Phases 6–8.
+      - name: Andrej Karpathy — Software Is Changing (Again)
+        url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
+        meta:
+          - Video
+          - Beginner
+          - Free
+          - 40 min
+        why: |-
+          "Software 3.0" and why partial autonomy with humans in the loop is the practical sweet spot.

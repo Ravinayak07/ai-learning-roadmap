@@ -1,0 +1,45 @@
+# 15-month route, finish line: the capstone steps and the electives.
+
+steps:
+  - "Write a design doc: requirements, the workflow-or-agent decision, state schema, context strategy, tools with risk classes, memory, stop conditions, human approval points, threat model, eval plan, cost model and failure modes."
+  - Build it. AI coding agents are allowed now; you review everything.
+  - "Evaluate it: error analysis, an eval suite in CI, and pass^k."
+  - Red-team it and fix what you find.
+  - Write a postmortem. What would you delete if the model got twice as good? What would you add if usage grew 100×?
+electives:
+  - topic: Reinforcement learning basics
+    why: Needed for RLHF, reasoning models and agent training
+    start_with: "[Hugging Face Deep RL Course](https://huggingface.co/learn/deep-rl-course) (Free, Beginner); [OpenAI Spinning Up](https://spinningup.openai.com/) (Free)"
+    deeper: "[Sutton & Barto, *Reinforcement Learning* (free book)](http://incompleteideas.net/book/the-book-2nd.html)"
+  - topic: RL for LLMs and agents
+    why: How reasoning and agentic models are made; reward hacking
+    start_with: "[Illustrating RLHF](https://huggingface.co/blog/rlhf); [Visual Guide to Reasoning LLMs](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-reasoning-llms)"
+    deeper: "[Nathan Lambert — RLHF Book (free)](https://rlhfbook.com/); [DeepSeek-R1 paper](https://arxiv.org/abs/2501.12948); Lilian Weng on [Reward Hacking](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) and [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/); [Raschka — Build a Reasoning Model (From Scratch)](https://www.manning.com/books/build-a-reasoning-model-from-scratch)"
+  - topic: Pretraining at scale
+    why: Where capabilities come from
+    start_with: "[Karpathy — nanochat](https://github.com/karpathy/nanochat) (a full ChatGPT-style pipeline on a small budget)"
+    deeper: "[Stanford CS336 — Language Modeling from Scratch](https://stanford-cs336.github.io/spring2025/); [Hugging Face — The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook); [Scaling Laws](https://arxiv.org/abs/2001.08361); [Chinchilla](https://arxiv.org/abs/2203.15556)"
+  - topic: Mechanistic interpretability
+    why: What's actually inside
+    start_with: "[Anthropic — Tracing the thoughts of an LLM](https://www.anthropic.com/research/tracing-thoughts-language-model); [3Blue1Brown ch. 7](https://www.youtube.com/watch?v=9-Jl0dxWQs8)"
+    deeper: "[Transformer Circuits thread](https://transformer-circuits.pub/); [ARENA curriculum](https://www.arena.education/); [Neel Nanda — how to become a mech-interp researcher](https://www.alignmentforum.org/posts/jP9KDyMkchuv6tHwm/how-to-become-a-mechanistic-interpretability-researcher)"
+  - topic: Efficient architectures
+    why: Future cost and context curves
+    start_with: "[Visual Guide to MoE](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts); [Big LLM Architecture Comparison](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison)"
+    deeper: "[Mamba paper](https://arxiv.org/abs/2312.00752); [FlashAttention](https://arxiv.org/abs/2205.14135)"
+  - topic: Test-time compute and search
+    why: Verifiers, process reward models, tree search
+    start_with: "[Lilian Weng — Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/)"
+    deeper: "[Tree of Thoughts](https://arxiv.org/abs/2305.10601); [Self-Consistency](https://arxiv.org/abs/2203.11171)"
+  - topic: Formal agent security
+    why: Guarantees instead of filters
+    start_with: "[Design Patterns for Securing LLM Agents](https://arxiv.org/abs/2506.08837)"
+    deeper: "[CaMeL](https://arxiv.org/abs/2503.18813) and follow-ups"
+  - topic: Agent evaluation science
+    why: Measuring long-horizon ability
+    start_with: "[METR — long tasks](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)"
+    deeper: "[τ-bench](https://arxiv.org/abs/2406.12045); [SWE-bench](https://www.swebench.com/)"
+  - topic: Big-picture thinking
+    why: Why scaffolding gets replaced by scale
+    start_with: "[Rich Sutton — The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) (10 min)"
+    deeper: "[Karpathy — Software Is Changing (Again)](https://www.youtube.com/watch?v=LCEmiRjPEtQ)"

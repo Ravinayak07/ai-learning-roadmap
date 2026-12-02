@@ -1,0 +1,60 @@
+# The 15-month First Principles route: the route card on the Start page and the month-by-month timeline.
+# Stages live in the lettered files next to this one; the capstone in capstone.yaml.
+
+name: First Principles
+length: About 15 months
+length_short: 15 months
+start_label: Start the 15-month route
+best_for: you want to understand how AI works under the hood, from math and neural networks up to agent architecture.
+summary: The single most beginner-friendly video, article or course for each concept, from ML basics to agent architect, with a project in every stage and a capstone at the end.
+goal: Go from how a model works to how to architect agents, using the most beginner-friendly resource for each concept.
+pace: About 155 hours of content at 10–12 hours a week. At 6 hours a week it takes about 24 months; at 20 hours, about 8.
+cross_text: Prefer structured courses? The 16-week route covers this with courses and a portfolio project.
+timeline_note: "Assumes 10–12 hours a week: about four weekday evenings of 1.5 hours plus 4–5 hours at the weekend. At 6 hours a week it's about 24 months; at 20 hours, about 8."
+timeline:
+  - month: "1"
+    weekdays: "Phase 1: ML foundations"
+    weekends: Raw-HTTP LLM calls; hand-rolled tool calling
+    milestone: Can explain loss, gradients and generalization
+  - month: "2"
+    weekdays: "Phase 2: micrograd, makemore"
+    weekends: Extraction bake-off and a first eval set
+    milestone: Autograd from scratch; eval-driven prompt changes
+  - month: "3"
+    weekdays: "Phase 3a: tokenization, attention, GPT from scratch"
+    weekends: Chat-template X-ray; tokenizer economics
+    milestone: nanoGPT trained; roles and tools seen as tokens
+  - month: "4"
+    weekdays: "Phase 3b: inference, training pipeline, reasoning models"
+    weekends: Context-rot experiment; tool-description ablation; MCP server
+    milestone: Can narrate request to token end to end
+  - month: "5"
+    weekdays: "Phase 5: retrieval theory"
+    weekends: The retrieval table; agentic RAG
+    milestone: Competent LLM application engineer
+  - month: 6–7
+    weekdays: "Phase 6: agent papers and posts"
+    weekends: Framework-free agent; context, memory and planning experiments
+    milestone: Can build and debug agents from first principles
+  - month: "8"
+    weekdays: "Phase 7: orchestration, then frameworks"
+    weekends: Mini graph runtime; port it to two frameworks
+    milestone: Framework-agnostic
+  - month: "9"
+    weekdays: "Phase 8: multi-agent"
+    weekends: Single vs multi-agent bake-off
+    milestone: Can argue for or against multi-agent with data
+  - month: 10–11
+    weekdays: "Phase 9: evals, observability, security, cost"
+    weekends: Productionize; error-analysis sprint; red-team; cost challenge
+    milestone: Production-ready judgment
+  - month: "12"
+    weekdays: "Phase 10: fine-tuning and serving"
+    weekends: Distillation; vLLM; embedding fine-tune
+    milestone: Know when, and when not, to leave the API
+  - month: 13–15
+    weekdays: Phase 11 electives
+    weekends: Capstone
+    milestone: Agent architect
+fast_track: Phase 3 (Karpathy's *Deep Dive* only) → 4 → 5 → 6 → 9 in about 4–5 months, then backfill Phases 1–3 properly. The risk is building on a shaky model of the model, and you'll notice it when debugging.
+caveat: this roadmap gives you the concepts. Architect-level judgment compounds only when you ship and debug real systems with real users. Look for chances to do that at work from about month 6.

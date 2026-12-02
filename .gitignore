@@ -1,0 +1,9 @@
+# Built by scripts/build.py from content/. The deploy workflow builds its own copy.
+site-data.js
+
+# Python
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store

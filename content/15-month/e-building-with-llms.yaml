@@ -1,0 +1,274 @@
+# 15-month route, Stage E: Building with LLMs
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (E1, E2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: E
+title: Building with LLMs
+phase: Phase 4
+when: Weekends, months 1–4
+hours: about 14 hours
+milestone: build
+why: Every agent step is one LLM call. If a single call isn't reliable, a loop multiplies the unreliability.
+model: A prompt is a program written in natural language, running on a probabilistic interpreter. Version it, test it, review it.
+ideas:
+  - "Prompting is specification: task, context, constraints, examples, output format."
+  - "Structured outputs: JSON mode guarantees valid JSON, not your schema. Put a reasoning field before the answer field."
+  - "The tool-calling protocol: the model emits a tool_use block with an ID, your code runs it, and you send back a tool_result with the same ID."
+  - The tool description is itself a prompt, and it decides which tool gets picked.
+  - Start evals now, with 30–100 cases. Not “later, in production”.
+  - MCP is a standard way to expose tools to any agent host. It isn't an agent framework or a security layer.
+steps:
+  - id: E1
+    title: ChatGPT Prompt Engineering for Developers
+    by: DeepLearning.AI
+    url: https://www.deeplearning.ai/courses/chatgpt-prompt-eng
+    type: Course
+    time: 1.5 hrs
+  - id: E2
+    title: Prompt Engineering Interactive Tutorial
+    by: Anthropic
+    url: https://github.com/anthropics/prompt-eng-interactive-tutorial
+    type: Course
+    time: 5 hrs
+  - id: E3
+    title: Tool-calling docs from two providers
+    type: Docs
+    time: 2 hrs
+    links:
+      - text: "Anthropic: Tool use"
+        url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+      - text: "OpenAI: Function calling"
+        url: https://developers.openai.com/api/docs/guides/function-calling
+  - id: E4
+    title: Your AI Product Needs Evals
+    by: Hamel Husain
+    url: https://hamel.dev/blog/posts/evals/
+    type: Article
+    time: 30 min
+  - id: E5
+    title: Model Context Protocol
+    type: Docs + course
+    time: 3 hrs
+    links:
+      - text: MCP docs
+        url: https://modelcontextprotocol.io/
+      - text: Hugging Face MCP Course, first units
+        url: https://huggingface.co/learn/mcp-course
+  - id: E6
+    title: What We Learned from a Year of Building with LLMs
+    by: Applied LLMs
+    url: https://applied-llms.org/
+    type: Article
+    time: 2 hrs
+note: The timeline runs this stage on weekends alongside Stages B–D, so you're always building something while you learn theory.
+project:
+  title: Tool calling over raw HTTP
+  text: No SDK. Implement tool calling for three tools, including parallel calls and error returns. Then do it again against a second provider.
+check:
+  - You can draw the exact message sequence, with IDs, for a turn with two parallel tool calls.
+  - You can explain why field order matters in a schema.
+  - No prompt of yours ships without an eval set that tells you whether a change helped.
+skip: Prompt-hack listicles, prompt-engineering certificates, LangChain's prompt-template abstractions.
+going_further:
+  - phase: 4
+    after_this_stage: build reliable single-call features (extraction, classification, drafting) and a single-turn tool-using assistant, with an eval set proving they work.
+    project_ideas:
+      - "**Raw HTTP only, no SDK:** implement tool calling for three tools, including parallel calls and error returns. Then do it against a second provider."
+      - |-
+        **Extraction bake-off.** Pull fields from 50 messy real documents (invoices, emails). Compare field-level accuracy, cost and latency across:
+        - prompt-only JSON
+        - strict schema
+        - schema with the reasoning field first
+        - small vs large model
+      - "**Tool-description ablation.** Take 8 tools and 50 queries. Measure selection accuracy with terse vs detailed vs subtly wrong descriptions. Then add 30 distractor tools and measure the degradation."
+      - Build a tiny MCP server, connect it to a client (Claude Code or similar), and **log the JSON-RPC traffic on the wire.**
+    misconceptions:
+      - |-
+        "Prompt engineering is magic phrases."
+      - |-
+        "JSON mode guarantees my schema."
+      - |-
+        "Constraining output is free." It can hurt reasoning when the answer is forced before the thinking.
+      - |-
+        "More tools make a more capable agent."
+      - |-
+        "MCP is an agent framework."
+      - |-
+        "Evals come later."
+    more_resources:
+      - group: Start here
+        resources:
+          - name: DeepLearning.AI — ChatGPT Prompt Engineering for Developers
+            url: https://www.deeplearning.ai/courses/chatgpt-prompt-eng
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - 1.5 hrs
+            why: The fastest hands-on introduction. The ideas apply to any model.
+          - name: Anthropic — Prompt Engineering Interactive Tutorial
+            url: https://github.com/anthropics/prompt-eng-interactive-tutorial
+            meta:
+              - Course (notebooks)
+              - Beginner
+              - Free
+              - ~5 hrs
+            why: Nine chapters with exercises, from basic structure to complex prompts.
+          - name: Prompting Guide (DAIR.AI)
+            url: https://www.promptingguide.ai/
+            meta:
+              - Reference
+              - Beginner
+              - Free
+            why: "A plain-language overview of techniques: few-shot, chain-of-thought, [ReAct](https://www.promptingguide.ai/techniques/react) and more."
+          - name: Microsoft — Generative AI for Beginners
+            url: https://github.com/microsoft/generative-ai-for-beginners
+            meta:
+              - Course repo
+              - Beginner
+              - Free
+              - 21 short lessons
+            why: Covers prompting, structured output, function calling, RAG and agent basics. Skim only the lessons you need.
+          - name: Anthropic Academy
+            url: https://anthropic.skilljar.com/
+            meta:
+              - Courses
+              - Beginner
+              - Free
+            why: Short courses on the Claude API, tool use and MCP.
+      - group: Core
+        resources:
+          - name: Anthropic — Prompt engineering overview
+            url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 2 hrs
+            why: Clear, practical, and mostly model-agnostic.
+          - name: Anthropic — Tool use
+            url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 1 hr
+            why: The tool-calling protocol explained step by step.
+          - title: "**[OpenAI — Function calling](https://developers.openai.com/api/docs/guides/function-calling)** and **[Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)**"
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 1 hr
+            why: A second provider's view. **Read at least two providers' docs:** what's common between them is the concept; what differs is vendor detail.
+          - name: Google Gemini — Function calling
+            url: https://aistudio.google.com/docs/function-calling
+            meta:
+              - Docs
+              - Beginner
+              - Free
+            why: A third perspective, if you want it.
+          - name: Anthropic — Courses (GitHub)
+            url: https://github.com/anthropics/courses
+            meta:
+              - Course (notebooks)
+              - Beginner
+              - Free
+            why: API fundamentals and a tool-use course with runnable notebooks.
+          - name: Eugene Yan — Prompting Fundamentals
+            url: https://eugeneyan.com/writing/prompting/
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 45 min
+            why: Practical, experience-based.
+          - title: "**Chip Huyen — AI Engineering** ([O'Reilly](https://www.oreilly.com/library/view/ai-engineering/9781098166298/), [companion repo](https://github.com/chiphuyen/aie-book))"
+            meta:
+              - Book
+              - Beginner–Intermediate
+              - Paid
+            why: "**The backbone book for Phases 4–9.** Read chapters 1–3 and 5 here."
+          - name: Hamel Husain — Your AI Product Needs Evals
+            url: https://hamel.dev/blog/posts/evals/
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: Why evals come first, with a real case study.
+          - name: Applied LLMs — What We Learned from a Year of Building with LLMs
+            url: https://applied-llms.org/
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 2 hrs
+            why: Hard-won lessons from six practitioners.
+      - group: MCP
+        resources:
+          - name: Model Context Protocol — official docs
+            url: https://modelcontextprotocol.io/
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 1–2 hrs
+            why: Architecture, concepts, and a "build your first server" guide.
+          - name: Hugging Face — MCP Course
+            url: https://huggingface.co/learn/mcp-course
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~6 hrs
+            why: Hands-on, from concepts to building servers and clients.
+          - name: "DeepLearning.AI — MCP: Build Rich-Context AI Apps with Anthropic"
+            url: https://www.deeplearning.ai/short-courses/mcp-build-rich-context-ai-apps-with-anthropic/
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~1.5 hrs
+            why: A short guided build.
+      - group: Go deeper
+        resources:
+          - name: Lilian Weng — Prompt Engineering
+            url: https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: A research-grounded survey of techniques.
+          - name: Eugene Yan — Patterns for Building LLM-based Systems & Products
+            url: https://eugeneyan.com/writing/llm-patterns/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 1.5 hrs
+            why: Evals, RAG, caching, guardrails, feedback loops.
+          - name: Anthropic — The "think" tool
+            url: https://www.anthropic.com/research/claude-think-tool
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 15 min
+            why: A small but insightful tool-design idea.
+          - title: "**Structured-output libraries to *study* (not depend on):** [Instructor](https://python.useinstructor.com/), [Pydantic AI](https://pydantic.dev/docs/ai/overview/), [Outlines](https://github.com/dottxt-ai/outlines)."
+          - name: OpenAI Cookbook
+            url: https://developers.openai.com/cookbook
+            meta:
+              - Recipes
+              - Beginner–Intermediate
+              - Free
+            why: Worked examples for almost every pattern.
+          - name: Latent Space — The Rise of the AI Engineer
+            url: https://www.latent.space/p/ai-engineer
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 20 min
+            why: What the "AI engineer" role is and why it exists.

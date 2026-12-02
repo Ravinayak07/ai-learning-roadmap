@@ -1,0 +1,32 @@
+# 16-week route, Optional: Fine-tune a domain model
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r6
+phase: 5
+marker: +
+label: Optional
+title: Fine-tune a domain model
+when: Week 16+
+milestone: tune
+optional: true
+intro: "An optional specialisation: fine-tune a small model with LoRA, serve it, and check whether it actually beats the base model."
+courses:
+  - num: "36"
+    title: Hugging Face — smol-course + Unsloth + vLLM
+    links:
+      - text: Hugging Face — smol-course
+        url: https://huggingface.co/learn/smol-course
+      - text: Unsloth
+        url: https://unsloth.ai/docs
+      - text: vLLM
+        url: https://docs.vllm.ai/
+    topics: SFT, LoRA / QLoRA, quantization, local inference and model serving.
+    when: Week 16+ (optional specialization)
+    practice: "**Project 6 — Domain-Specific Model:** fine-tune a small model, serve and compare against the base."
+    recommendation: Optional for agent engineering; requires suitable model, dataset and compute.
+    action: Learn briefly / deep only if specializing
+project:
+  title: Project 6 — Fine-Tuned Domain Model
+  when: Week 16+ (optional)
+  credible: LoRA-style fine-tuning on suitable data, versioned model comparison, inference service and evaluation.
+  checkpoint: Report whether the fine-tuned model actually beats the base model on the target task.

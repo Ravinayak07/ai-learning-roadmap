@@ -1,0 +1,156 @@
+# Optional and catalog courses for the 16-week route: listed, but not required.
+# `when` is shown as written. `num` is part of each course's progress id (AE-<num>): never reuse or renumber one.
+
+courses:
+  - num: O1
+    title: Introduction to Claude Cowork
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-claude-cowork
+    topics: Delegated desktop work, workspace context, multi-step tasks and plugins.
+    when: Optional — after Week 3
+    practice: Try one reviewable desktop workflow.
+    recommendation: Product workflow rather than custom-agent development.
+    action: Learn briefly
+  - num: O2
+    title: Introduction to Claude Tag
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-claude-tag
+    topics: Shared Slack delegation, team work coordination and workflow habits.
+    when: Optional — after Week 3
+    practice: Observe a handoff in a team channel if available.
+    recommendation: Not relevant unless you deploy Claude Tag to a team.
+    action: Skip for now
+  - num: O3
+    title: Deploying Claude Enterprise with Confidence
+    provider: Anthropic
+    url: https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence
+    topics: Enterprise structure, identity, access, governance, spend and visibility.
+    when: Optional — after Week 15
+    practice: Sketch enterprise controls for a customer deployment.
+    recommendation: Learn if you plan to sell to enterprises / manage rollout.
+    action: Learn briefly
+  - num: O4
+    title: Claude with Amazon Bedrock
+    provider: Anthropic
+    url: https://academy.claude.com/courses/claude-with-amazon-bedrock
+    topics: Claude via AWS Bedrock; auth, API, prompting, tools, RAG, deployment / production patterns.
+    when: Optional specialization — Week 16+
+    practice: Deploy a minimal Claude API app via Bedrock.
+    recommendation: Much overlaps with the Claude API course; relevant for AWS specialization.
+    action: Learn briefly / deep if AWS-focused
+  - num: O5
+    title: Claude with Google Cloud's Vertex AI
+    provider: Anthropic
+    url: https://academy.claude.com/courses/claude-with-google-cloud-s-vertex-ai
+    topics: Claude on Vertex AI, access, API use, tools, RAG, agents and production deployment.
+    when: Optional specialization — Week 16+
+    practice: Compare provider-specific API / identity differences.
+    recommendation: Skip if not planning a Google Cloud deployment.
+    action: Skip for now
+  - num: O6
+    title: AI Fluency for Creative Work
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-creative-work
+    topics: Creative expression, authenticity, production constraints and 4D framework.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Designed for creative professionals rather than agent engineers.
+    action: Skip for now
+  - num: O7
+    title: AI Fluency for Educators
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-educators
+    topics: AI in educational instruction and teaching decisions.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Specialized for educators.
+    action: Skip for now
+  - num: O8
+    title: AI Fluency for pK–12 Educators
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-k-12-educators
+    topics: AI fluency for pre-K–12 teaching practice.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Specialized for school educators.
+    action: Skip for now
+  - num: O9
+    title: AI Fluency for pK–12 Train the Trainer
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-pk-12-train-the-trainer
+    topics: Workshops and training other pre-K–12 educators.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Not relevant to agent system architecture.
+    action: Skip for now
+  - num: O10
+    title: Teaching AI Fluency
+    provider: Anthropic
+    url: https://academy.claude.com/courses/teaching-ai-fluency
+    topics: Facilitating and assessing AI-fluency teaching.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: For teachers / facilitators.
+    action: Skip for now
+  - num: O11
+    title: AI Fluency for Nonprofits
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-nonprofits
+    topics: Nonprofit AI workflows, responsible adoption and the 4D framework.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Industry-specific, not required.
+    action: Skip for now
+  - num: O12
+    title: AI Fluency for Small Businesses
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-small-businesses
+    topics: Responsible AI adoption and small-business operational workflows.
+    when: Optional — after Week 15
+    practice: Identify one repeatable founder / operations workflow.
+    recommendation: Could help with SaaS go-to-market, but not a core engineering course.
+    action: Learn briefly
+  - num: O13
+    title: AI Fluency for Students
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-students
+    topics: AI-supported study, career planning and responsible use.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Not necessary for an experienced software engineer.
+    action: Skip for now
+  - num: O14
+    title: AI Leadership
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/ai-leadership-kaf7k
+    topics: AI strategy, ownership, governance, adoption plan and business priorities.
+    when: Optional — after Week 15
+    practice: Define a one-page AI SaaS adoption / rollout strategy.
+    recommendation: Useful for founder/product direction, not core agent architecture.
+    action: Learn briefly
+  - num: O15
+    title: AI for Educators
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses
+    topics: Learning-material generation, activities, assessment, review.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Direct link not reliably exposed in public listing; use course catalog.
+    action: Skip for now
+  - num: O16
+    title: AI for College Students
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses
+    topics: Study planning, group work, reviewing outputs and career tasks.
+    when: Optional catalog — anytime
+    practice: None required.
+    recommendation: Direct link not reliably exposed in public listing; use course catalog.
+    action: Skip for now
+  - num: O17
+    title: Anthropic Official YouTube Channel
+    url: https://www.youtube.com/@anthropic-ai
+    topics: Announcements, engineering talks, demonstrations and discussions; dynamic video library.
+    when: Ongoing reference — optional
+    practice: Watch videos that solve current learning questions; do not target 196/196.
+    recommendation: Not a structured course; videos and counts can change.
+    action: Learn selectively

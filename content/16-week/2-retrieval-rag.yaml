@@ -1,0 +1,47 @@
+# 16-week route, Phase 2: Retrieval (RAG)
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r2
+phase: 2
+marker: "2"
+label: Phase 2
+title: Retrieval (RAG)
+when: Weeks 4–6
+milestone: rag
+intro: "Ground answers in your own documents: retrieval pipelines, vector and hybrid search, reranking, citations, and measuring answer quality."
+courses:
+  - num: "14"
+    title: Build with Retrieval-Augmented Generation
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/build-with-retrieval-augmented-generation-2v6xg
+    topics: Retrieval pipeline construction, document grounding, evidence quality, retrieval evaluation.
+    when: Week 4
+    practice: Prototype semantic retrieval over a small documentation corpus.
+    recommendation: Complete the OpenAI API course, then add richer retrieval patterns.
+    action: Complete + learn deeply
+  - num: "15"
+    title: Building and Evaluating Advanced RAG
+    provider: DeepLearning.AI
+    url: https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag/
+    topics: Retrieval quality, sentence-window / auto-merging methods, groundedness and response evaluation.
+    when: Weeks 4–5
+    practice: Measure answer quality for questions with known source documents.
+    recommendation: Some advanced methods require extra reading.
+    action: Complete + learn deeply
+  - num: "16"
+    title: Qdrant Documentation + Pinecone Learn
+    links:
+      - text: Qdrant Documentation
+        url: https://qdrant.tech/documentation/
+      - text: Pinecone Learn
+        url: https://www.pinecone.io/learn/
+    topics: Vector indexes, sparse / dense embeddings, BM25, chunking, hybrid search, RRF, reranking, metadata filters.
+    when: Weeks 5–6
+    practice: "**Project 2 — Enterprise Knowledge Base RAG:** ingestion, Qdrant / pgvector, hybrid retrieval, rerank and citations."
+    recommendation: Deeply learn vector / retrieval concepts; RAG cannot guarantee zero hallucinations.
+    action: Learn deeply (selected docs)
+project:
+  title: Project 2 — Enterprise Knowledge Base RAG
+  when: Weeks 4–6
+  credible: Hybrid retrieval, vector database, reranking, source citations, ingestion pipeline and documented evals.
+  checkpoint: Compare dense-only vs hybrid + rerank on the same question set.

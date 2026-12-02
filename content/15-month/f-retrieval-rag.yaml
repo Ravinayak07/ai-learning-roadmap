@@ -1,0 +1,211 @@
+# 15-month route, Stage F: Retrieval (RAG)
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (F1, F2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: F
+title: Retrieval (RAG)
+phase: Phase 5
+when: Month 5
+hours: about 7 hours
+milestone: rag
+why: A model only knows its frozen training data and whatever you put in its context. Retrieval is how private and fresh knowledge gets in, and it's the read path of agent memory.
+model: "RAG is a search engine whose user is an LLM. Search quality caps answer quality: the model can't use what retrieval didn't return."
+ideas:
+  - Ingestion (parse, clean, chunk, add metadata, embed, index) is where most of the quality comes from.
+  - BM25 keyword search is still extremely strong. Hybrid search (BM25 plus vectors) with a reranker usually wins.
+  - Measure retrieval separately from generation, using recall@k on your own questions.
+  - Enforce permissions in the retrieval query using the user's identity, never through the prompt.
+  - A vector database isn't mandatory. Coding agents mostly search with grep.
+steps:
+  - id: F1
+    title: "Embeddings: what they are and why they matter"
+    by: Simon Willison
+    url: https://simonwillison.net/2023/Oct/23/embeddings/
+    type: Article
+    time: 30 min
+  - id: F2
+    title: Hybrid search and chunking
+    type: Articles
+    time: 1 hr
+    links:
+      - text: "Weaviate: Hybrid Search Explained"
+        url: https://weaviate.io/blog/hybrid-search-explained
+      - text: "Pinecone: Chunking Strategies"
+        url: https://www.pinecone.io/learn/chunking-strategies/
+  - id: F3
+    title: Practical BM25, Part 2
+    by: Elastic
+    url: https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables
+    type: Article
+    time: 30 min
+  - id: F4
+    title: Contextual Retrieval
+    by: Anthropic
+    url: https://www.anthropic.com/research/contextual-retrieval
+    type: Article
+    time: 30 min
+  - id: F5
+    title: AI Engineering, chapter 6
+    by: Chip Huyen
+    url: https://www.oreilly.com/library/view/ai-engineering/9781098166298/
+    type: Book
+    time: 4 hrs
+    cost: Paid book
+project:
+  title: The retrieval table
+  text: Take a corpus you know (200+ documents). Hand-write 50–100 question, answer and source-chunk triples. Measure recall@5 for BM25, dense, hybrid, and hybrid with a reranker. This one project teaches more than ten tutorials.
+check:
+  - You can tell in under five minutes whether a bad answer was a retrieval failure or a generation failure.
+  - You can explain HNSW's recall vs latency knob.
+  - You can argue convincingly against RAG when it isn't needed.
+skip: Comparing 15 vector databases, writing your own ANN library, the “X-RAG paper of the week”, GraphRAG until a real problem needs it.
+going_further:
+  - phase: 5
+    after_this_stage: build a production-grade Q&A system over a real corpus with citations and measured retrieval quality, and tell whether a failure came from retrieval or generation.
+    project_ideas:
+      - |-
+        **The retrieval table.** Take a corpus you know (200+ documents). Hand-write 50–100 question → answer → source-chunk triples. Measure recall@5 for:
+        - BM25
+        - dense
+        - hybrid
+        - hybrid + rerank
+        Repeat across three chunking strategies. *This project teaches more than ten tutorials.*
+      - Brute-force kNN vs HNSW on 100k–1M vectors. Plot recall against latency as you sweep `efSearch`.
+      - "**Failure hunt:** queries with exact product codes, negation, multi-hop reasoning and time-sensitivity. Document which retriever fails where."
+      - Turn it into agentic RAG with `search(query, filters)` as a tool. Compare accuracy, cost and latency on the same eval set.
+      - On a small corpus, **long context vs RAG**, with and without prompt caching.
+    misconceptions:
+      - |-
+        "RAG = vector database."
+      - |-
+        "Embeddings understand meaning perfectly." They fail on IDs, numbers and negation.
+      - |-
+        "Bigger chunks are better."
+      - |-
+        "Long context killed RAG." Cost, latency, context rot, access control and corpus size say otherwise.
+      - |-
+        "RAG eliminates hallucination."
+      - |-
+        "Pick the vector DB first." pgvector is enough for most workloads up to many millions of vectors.
+    more_resources:
+      - group: Start here
+        resources:
+          - name: "Simon Willison — Embeddings: What they are and why they matter"
+            url: https://simonwillison.net/2023/Oct/23/embeddings/
+            meta:
+              - Article (talk transcript)
+              - Beginner
+              - Free
+              - 30 min
+            why: The friendliest practical introduction to embeddings and semantic search.
+          - name: Cohere — LLM University
+            url: https://cohere.com/llmu
+            meta:
+              - Course
+              - Beginner
+              - Free
+            why: Short modules on embeddings, semantic search, reranking and RAG, with clear visuals.
+          - name: Pinecone — Chunking Strategies
+            url: https://www.pinecone.io/learn/chunking-strategies/
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: Chunking trade-offs explained simply.
+          - name: Weaviate — Hybrid Search Explained
+            url: https://weaviate.io/blog/hybrid-search-explained
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 20 min
+            why: Why combining keyword and vector search works.
+          - name: DeepLearning.AI — Retrieval Augmented Generation (RAG)
+            url: https://www.deeplearning.ai/courses/retrieval-augmented-generation
+            meta:
+              - Course
+              - Beginner
+              - check site for pricing
+              - multi-week
+            why: A structured, complete RAG course, from retrieval basics to production.
+      - group: Core
+        resources:
+          - title: "**Chip Huyen — AI Engineering, chapter 6 (RAG and Agents)**"
+            meta:
+              - Book
+              - Intermediate
+              - Paid
+            why: The clearest single chapter on retrieval design choices.
+          - name: Anthropic — Contextual Retrieval
+            url: https://www.anthropic.com/research/contextual-retrieval
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 30 min
+            why: Real numbers showing how BM25 + embeddings + reranking + contextual chunks reduce retrieval failures.
+          - name: Vicki Boykis — What are embeddings?
+            url: https://vickiboykis.com/what_are_embeddings/
+            meta:
+              - Free book
+              - Beginner–Intermediate
+              - 3–4 hrs
+            why: The history and intuition of embeddings, from one-hot vectors to transformers.
+          - name: "Elastic — Practical BM25, Part 2: The BM25 Algorithm and its Variables"
+            url: https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 30 min
+            why: BM25's k1 and b explained with examples.
+          - title: "**[Pinecone — HNSW](https://www.pinecone.io/learn/series/faiss/hnsw/)** and the **[Pinecone Learning Center](https://www.pinecone.io/learn/)**"
+            meta:
+              - Articles
+              - Intermediate
+              - Free
+            why: Vector index internals (HNSW, IVF, PQ) with diagrams.
+          - name: Sentence Transformers documentation
+            url: https://sbert.net/
+            meta:
+              - Docs
+              - Intermediate
+              - Free
+            why: Bi-encoders vs cross-encoders, with runnable code.
+          - name: Jason Liu — writing on RAG
+            url: https://jxnl.co/writing/
+            meta:
+              - Articles
+              - Intermediate
+              - Free
+            why: How to improve RAG systematically with evals and query segmentation.
+      - group: Go deeper
+        resources:
+          - name: Introduction to Information Retrieval (free book)
+            url: https://nlp.stanford.edu/IR-book/
+            meta:
+              - Book
+              - Intermediate
+              - Free
+            why: Chapters 1 (inverted index), 6 (scoring, TF-IDF) and 8 (evaluation).
+          - name: MTEB leaderboard
+            url: https://huggingface.co/spaces/mteb/leaderboard
+            meta:
+              - Benchmark
+              - Free
+            why: For shortlisting embedding models. Always re-test on your own data.
+          - name: pgvector
+            url: https://github.com/pgvector/pgvector
+            meta:
+              - Repo
+              - Free
+            why: Vectors inside Postgres. Enough for most apps.
+          - name: Microsoft GraphRAG
+            url: https://microsoft.github.io/graphrag/
+            meta:
+              - Docs
+              - Advanced
+              - Free
+            why: When you need corpus-wide "global" questions answered.
+          - title: "**Papers:** [RAG (Lewis et al., 2020)](https://arxiv.org/abs/2005.11401), [HNSW](https://arxiv.org/abs/1603.09320), [ColBERT](https://arxiv.org/abs/2004.12832), [GraphRAG](https://arxiv.org/abs/2404.16130)."

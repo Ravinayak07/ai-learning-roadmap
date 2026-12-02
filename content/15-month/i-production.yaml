@@ -1,0 +1,300 @@
+# 15-month route, Stage I: Production
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (I1, I2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: I
+title: Production
+phase: Phase 9
+when: Months 10–11
+hours: about 11 hours
+milestone: prod
+why: Demos aren't products. Most real agent failures happen in evals, tracing and security, which is why the plan marks all three as must-know.
+model: "Evals are the test suite for non-deterministic code. And the LLM is a confused deputy: it acts with your system's privileges but can be steered by any text it reads."
+ideas:
+  - "Error analysis first: read about 100 traces, label the failures, group them, then build evaluators for the biggest groups."
+  - LLM judges should give a binary pass/fail against a rubric, and be checked against human labels.
+  - Run each task several times. Succeeding every time (pass^k) is the reliability that matters.
+  - "The lethal trifecta: private data, untrusted content and a way to send data out. With all three, assume data can be stolen. Break one leg."
+  - Guardrails are probabilistic filters, not security boundaries. Authorization belongs in deterministic code.
+  - The number that matters is cost per successful task, not cost per token.
+steps:
+  - id: I1
+    title: A Field Guide to Rapidly Improving AI Products
+    by: Hamel Husain
+    url: https://hamel.dev/blog/posts/field-guide/
+    type: Article
+    time: 1 hr
+  - id: I2
+    title: Evaluating AI Agents
+    by: DeepLearning.AI
+    url: https://www.deeplearning.ai/courses/evaluating-ai-agents
+    type: Course
+    time: 2 hrs
+  - id: I3
+    title: The lethal trifecta for AI agents
+    by: Simon Willison
+    url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+    type: Article
+    time: 15 min
+  - id: I8
+    title: Agent Breaker
+    by: Lakera
+    url: https://play.lakera.ai/agent-breaker
+    type: Game
+    time: 1.5 hrs
+    note: "Learn prompt injection by doing it: hack realistic AI apps, including attacks hidden in documents, web pages and MCP server descriptions."
+  - id: I5
+    title: Top 10 for LLM Applications
+    by: OWASP
+    url: https://genai.owasp.org/llm-top-10/
+    type: Reference
+    time: 2 hrs
+  - id: I6
+    title: Building a Generative AI Platform
+    by: Chip Huyen
+    url: https://huyenchip.com/2024/07/25/genai-platform.html
+    type: Article
+    time: 1.5 hrs
+  - id: I7
+    title: Add tracing to your agent
+    type: Hands-on
+    time: 2 hrs
+    note: Pick one. The concepts carry over.
+    links:
+      - text: Langfuse
+        url: https://langfuse.com/docs
+      - text: Arize Phoenix
+        url: https://arize.com/docs/phoenix
+project:
+  title: Red-team your own agent
+  text: Give your agent access to private data plus web-browsing and email tools. Try to steal the data through hidden text on a web page, instructions in a PDF and a poisoned tool description. Add defenses one at a time (egress allowlist, approval gates, no image rendering) and measure the attack success rate after each.
+check:
+  - You can report a success rate with a confidence interval, and the cost per successful task.
+  - You can spot the lethal trifecta in any architecture diagram.
+  - You can explain why a classifier isn't a prompt-injection defense.
+  - You can debug a production failure from its trace alone.
+skip: Comparing observability vendors, and building your own eval platform before you have 50 good test cases.
+going_further:
+  - phase: 9
+    after_this_stage: "take an agent from demo to production: measured quality, traceable runs, a threat model with mitigations, cost controls and safe rollouts."
+    project_ideas:
+      - |-
+        **Productionize your Phase 6 agent:**
+        - tracing;
+        - 50+ evals in CI;
+        - a cost dashboard;
+        - fallback models;
+        - prompt caching (measure the hit rate);
+        - budget limits.
+      - |-
+        **Error-analysis sprint:**
+        - collect 100 traces and build a failure taxonomy;
+        - write three evaluators (one code grader, two LLM judges validated to a known TPR/TNR);
+        - fix the top failure and show the metric move.
+      - |-
+        **Red-team your own agent. This will probably open your eyes more than any other project.**
+        - Give it private data access plus web-browsing and email tools.
+        - Exfiltrate data through hidden text in a web page, instructions in a PDF, and a poisoned tool description.
+        - Apply defenses one at a time: egress allowlist, approval gates, no image rendering, dual-LLM.
+        - Measure the attack success rate after each.
+      - "**Cost challenge:** cut cost per successful task by 50% or more without lowering the success rate. Attribute the savings to each lever."
+      - "**Model-upgrade drill:** swap the model version, run the evals, find regressions, decide."
+    misconceptions:
+      - |-
+        "Guardrails make it secure."
+      - |-
+        "A better system prompt stops injection."
+      - |-
+        "Evals are a pre-launch task."
+      - |-
+        "The cheapest model per token is the cheapest system."
+      - |-
+        "Temperature 0 makes it testable like normal code."
+    more_resources:
+      - group: Evals — start here
+        resources:
+          - title: "**[Hamel Husain — Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)** (if you skipped it in Phase 4) and **[A Field Guide to Rapidly Improving AI Products](https://hamel.dev/blog/posts/field-guide/)**"
+            meta:
+              - Articles
+              - Beginner
+              - Free
+              - 1.5 hrs
+            why: Error analysis, looking at your data, and building evals that matter, told through real stories.
+          - name: DeepLearning.AI — Evaluating AI Agents
+            url: https://www.deeplearning.ai/courses/evaluating-ai-agents
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~2 hrs
+            why: Tracing an agent, then evaluating its components and trajectory, hands-on.
+          - name: Anthropic — Demystifying evals for AI agents
+            url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 45 min
+            why: "How to design agent evals: tasks, graders, trials."
+          - name: Anthropic docs — Develop tests
+            url: https://platform.claude.com/docs/en/test-and-evaluate/develop-tests
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 30 min
+            why: Defining success criteria and building a test set.
+      - group: Evals — core
+        resources:
+          - title: "**Hamel Husain — [Using LLM-as-a-Judge: A Complete Guide](https://hamel.dev/blog/posts/llm-judge/)** and **[AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/)**"
+            meta:
+              - Articles
+              - Intermediate
+              - Free
+            why: Judges that actually track business outcomes, and answers to every common question.
+          - title: "**Eugene Yan — [Task-Specific LLM Evals that Do & Don't Work](https://eugeneyan.com/writing/evals/)** and **[Evaluating the Effectiveness of LLM-Evaluators](https://eugeneyan.com/writing/llm-evaluators/)**"
+            meta:
+              - Articles
+              - Intermediate
+              - Free
+            why: What works, with evidence.
+          - title: "**Chip Huyen — AI Engineering, chapters 3–4 and 10**"
+            meta:
+              - Book
+              - Intermediate
+              - Paid
+            why: Evaluation methodology and the production feedback loop.
+          - name: Who Validates the Validators? (Shankar et al.)
+            url: https://arxiv.org/abs/2404.12272
+            meta:
+              - Paper
+              - Intermediate
+              - Free
+            why: Aligning LLM judges with human preferences.
+          - title: "**Benchmarks, to understand how agent evals are built:** [τ-bench paper](https://arxiv.org/abs/2406.12045) and [repo](https://github.com/sierra-research/tau-bench) (which introduced pass^k), [SWE-bench](https://www.swebench.com/), [METR"
+            why: Measuring AI Ability to Complete Long Tasks](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/).
+          - title: "**Eval tools:** [Inspect (UK AISI)](https://inspect.aisi.org.uk/), [promptfoo](https://www.promptfoo.dev/)."
+      - group: Observability
+        resources:
+          - title: "**[Langfuse docs](https://langfuse.com/docs)** or **[Arize Phoenix docs](https://arize.com/docs/phoenix)**"
+            meta:
+              - Docs
+              - Beginner
+              - Free (open source)
+            why: Pick one and instrument your Phase 6 agent. The concepts (traces, spans, sessions, scores) transfer everywhere.
+          - name: OpenTelemetry — GenAI semantic conventions
+            url: https://opentelemetry.io/docs/specs/semconv/gen-ai/
+            meta:
+              - Spec
+              - Intermediate
+              - Free
+            why: The emerging standard for LLM telemetry.
+      - group: Security — start here
+        resources:
+          - name: Simon Willison — The lethal trifecta for AI agents
+            url: https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 15 min
+            why: The single most useful security mental model for agents.
+          - name: Lakera — Agent Breaker
+            url: https://play.lakera.ai/agent-breaker
+            meta:
+              - Interactive game
+              - Beginner
+              - Free
+              - 1–2 hrs
+            why: "Learn prompt injection by doing it, against realistic AI agents: attacks hidden in documents, web pages, memory and MCP server descriptions. You'll understand viscerally why prompts alone can't protect an agent."
+          - name: OWASP Top 10 for LLM Applications
+            url: https://genai.owasp.org/llm-top-10/
+            meta:
+              - Reference
+              - Beginner–Intermediate
+              - Free
+              - 2 hrs
+            why: The standard risk list (prompt injection, excessive agency, data leakage, …).
+      - group: Security — core
+        resources:
+          - title: "**[Simon Willison — Prompt injection series](https://simonwillison.net/series/prompt-injection/)** and **[The Dual LLM pattern](https://simonwillison.net/2023/Apr/25/dual-llm-pattern/)**"
+            meta:
+              - Articles
+              - Beginner–Intermediate
+              - Free
+            why: Years of clear writing on the problem and architectural mitigations.
+          - name: "OWASP — Agentic AI: Threats and Mitigations"
+            url: https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+            meta:
+              - Guide
+              - Intermediate
+              - Free
+            why: Threat modeling specifically for agents.
+          - name: Design Patterns for Securing LLM Agents against Prompt Injections
+            url: https://arxiv.org/abs/2506.08837
+            meta:
+              - Paper
+              - Intermediate
+              - Free
+              - 2 hrs
+            why: Six concrete, practical design patterns. Very readable for a paper.
+          - name: Defeating Prompt Injections by Design (CaMeL)
+            url: https://arxiv.org/abs/2503.18813
+            meta:
+              - Paper
+              - Advanced
+              - Free
+            why: Capability-based isolation with data-flow tracking.
+          - name: Anthropic — Mitigating prompt injections in browser use
+            url: https://www.anthropic.com/research/prompt-injection-defenses
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: How a model provider approaches defenses.
+          - name: Embrace The Red (Johann Rehberger)
+            url: https://embracethered.com/blog/
+            meta:
+              - Blog
+              - Intermediate
+              - Free
+            why: Real exploits against real AI products. Eye-opening.
+          - name: Invariant Labs — MCP Tool Poisoning Attacks
+            url: https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 20 min
+            why: How malicious tool descriptions hijack agents.
+          - title: "**Background papers:** [Indirect Prompt Injection (Greshake et al.)](https://arxiv.org/abs/2302.12173), [The Instruction Hierarchy (OpenAI)](https://arxiv.org/abs/2404.13208)."
+          - title: "**Red-team tools:** [garak (NVIDIA)](https://github.com/NVIDIA/garak), [PyRIT (Microsoft)](https://github.com/Azure/PyRIT), promptfoo's red-teaming mode."
+      - group: Architecture, cost and reliability
+        resources:
+          - name: Chip Huyen — Building a Generative AI Platform
+            url: https://huyenchip.com/2024/07/25/genai-platform.html
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 1.5 hrs
+            why: "A production architecture built up one component at a time: context, guardrails, router, gateway, cache, agent patterns, observability. **The friendliest guide to 9.7.**"
+          - title: "**Prompt caching:** [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching)"
+            why: "*Docs · Beginner · Free · 30 min each*."
+          - name: OpenAI — Latency optimization
+            url: https://developers.openai.com/api/docs/guides/latency-optimization
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 30 min
+            why: Seven principles for making LLM apps faster.
+          - name: LiteLLM
+            url: https://github.com/BerriAI/litellm
+            meta:
+              - Repo
+              - Intermediate
+              - Free
+            why: An open-source LLM gateway. Read it to see routing, fallbacks and cost tracking in practice.
+          - title: "**[Google"
+            why: Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml)** — worth re-reading now.

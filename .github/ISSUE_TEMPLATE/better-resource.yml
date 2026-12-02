@@ -1,0 +1,55 @@
+name: Suggest a better resource
+description: Propose a resource that should replace one already on the roadmap.
+title: "Better resource: "
+labels: ["resource-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The roadmap recommends **one** resource per concept, so every suggestion replaces something. See [the one rule](../blob/main/CONTRIBUTING.md#the-one-rule-replace-dont-append) and [what makes a good pick](../blob/main/CONTRIBUTING.md#what-makes-a-good-pick).
+  - type: input
+    id: stage
+    attributes:
+      label: Route and stage
+      placeholder: 15-month route, Stage F (Retrieval)
+    validations:
+      required: true
+  - type: input
+    id: replaces
+    attributes:
+      label: The resource it replaces
+      description: Its title as it appears on the site.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link to the new resource
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: details
+    attributes:
+      label: Type, time and cost
+      placeholder: Video, 1.5 hrs, free
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it's better for a learner at this stage
+      description: Compare it with the current pick. Clearer? More current? Free? Has exercises?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I've worked through this resource myself.
+          required: true
+        - label: It's free, or I've given its cost above.
+          required: true
+        - label: I didn't make it and don't work with whoever did, or I've explained my connection above.
+          required: true

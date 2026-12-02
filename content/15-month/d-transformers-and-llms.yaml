@@ -1,0 +1,372 @@
+# 15-month route, Stage D: Transformers and LLMs
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (D1, D2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: D
+title: Transformers and LLMs
+phase: Phase 3
+when: Months 3–4
+hours: about 30 hours
+milestone: models
+why: "The most important fundamentals stage. It explains every LLM behaviour you'll design around: cost, latency, context limits, hallucination, and why prompt injection works."
+model: A stateless next-token function. Chat, tools, memory and reasoning are protocols layered on top, made by formatting the tokens going in and parsing the tokens coming out.
+ideas:
+  - "Tokenization: text becomes integer IDs from a fixed vocabulary. Cost and limits are counted in tokens."
+  - "Attention: each token looks back at earlier tokens and blends in what matters. Anything in context can influence the output."
+  - Prefill vs decode, and the KV cache. This is why output tokens are slower and cost about 4–5× more than input tokens.
+  - "The training pipeline: pretraining, then supervised fine-tuning, then preference tuning (RLHF/DPO), then RL with verifiable rewards."
+  - "Chat templates: roles and tool calls are just special tokens in one sequence."
+  - The context window is a budget. For hard tasks, effective context is much smaller than advertised.
+steps:
+  - id: D1
+    title: Deep Dive into LLMs like ChatGPT
+    by: Andrej Karpathy
+    url: https://www.youtube.com/watch?v=7xTGNNLPyMI
+    type: Video
+    time: 3.5 hrs
+    note: If you watch only one video in this roadmap, make it this one.
+  - id: D2
+    title: Chapters 5–7
+    by: 3Blue1Brown
+    type: Video
+    time: 1.5 hrs
+    links:
+      - text: Transformers
+        url: https://www.youtube.com/watch?v=wjZofJX0v4M
+      - text: Attention
+        url: https://www.youtube.com/watch?v=eMlx5fFNoYc
+      - text: How LLMs store facts
+        url: https://www.youtube.com/watch?v=9-Jl0dxWQs8
+  - id: D3
+    title: The Illustrated guides
+    by: Jay Alammar
+    type: Articles
+    time: 3 hrs
+    links:
+      - text: Word2vec
+        url: https://jalammar.github.io/illustrated-word2vec/
+      - text: Transformer
+        url: https://jalammar.github.io/illustrated-transformer/
+      - text: GPT-2
+        url: https://jalammar.github.io/illustrated-gpt2/
+  - id: D4
+    title: Play with three visualizers
+    type: Interactive
+    time: 1 hr
+    links:
+      - text: Transformer Explainer
+        url: https://poloclub.github.io/transformer-explainer/
+      - text: LLM Visualization
+        url: https://bbycroft.net/llm
+      - text: Tiktokenizer
+        url: https://tiktokenizer.vercel.app/
+  - id: D5
+    title: "Let's build GPT: from scratch, in code"
+    by: Andrej Karpathy
+    url: https://www.youtube.com/watch?v=kCc8FmEb1nY
+    type: Video + code
+    time: 2 hrs + 6 hrs typing
+  - id: D6
+    title: Let's build the GPT Tokenizer
+    by: Andrej Karpathy
+    url: https://www.youtube.com/watch?v=zduSFxRajkE
+    type: Video + code
+    time: 2 hrs
+  - id: D7
+    title: Sampling for Text Generation
+    by: Chip Huyen
+    url: https://huyenchip.com/2024/01/16/sampling.html
+    type: Article
+    time: 45 min
+  - id: D8
+    title: How RLHF and reasoning models work
+    type: Articles
+    time: 1.5 hrs
+    links:
+      - text: Illustrating RLHF
+        url: https://huggingface.co/blog/rlhf
+      - text: A Visual Guide to Reasoning LLMs
+        url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-reasoning-llms
+  - id: D9
+    title: Build a Large Language Model (From Scratch)
+    by: Sebastian Raschka
+    url: https://github.com/rasbt/LLMs-from-scratch
+    type: Book + code
+    time: 30–40 hrs, spread over months 3–5
+    cost: Paid book, free code
+    optional: true
+project:
+  title: Chat-template X-ray
+  text: Load an open model's tokenizer, call apply_chat_template on a conversation that includes tool definitions and a tool call, and print the raw string. You'll see that roles and tools are just tokens. Nothing demystifies more in one sitting.
+check:
+  - "You can narrate keystroke to streamed token: tokenize, prefill, KV cache, sample, detokenize, stream."
+  - You can explain why output tokens cost more than input tokens.
+  - You can explain why prompt injection is structurally hard to fix.
+skip: Encoder–decoder (T5) details, BERT fine-tuning, distributed training, CUDA kernels.
+going_further:
+  - phase: 3
+    after_this_stage: explain any LLM behavior from first principles (costs, latency, failure modes, why prompt injection works), and read model cards and architecture posts with understanding.
+    project_ideas:
+      - Train nanoGPT on a small corpus. **Implement the KV cache yourself** and measure the speedup.
+      - "**Chat-template X-ray.** Load an open model's tokenizer, call `apply_chat_template` with a conversation *including tool definitions and a tool call*, and print the raw string. You'll see that roles and tools are just tokens. This demystifies the most in one sitting."
+      - "Tokenizer economics: count tokens for the same content in English vs another language you speak, and in JSON vs YAML vs markdown vs minified form."
+      - |-
+        **Sampling lab** with a local open model (via [Ollama](https://ollama.com/) or HF transformers):
+        - inspect the top-10 next-token probabilities;
+        - run one prompt 50 times each at temperature 0 and 1;
+        - measure how much the outputs vary.
+      - "**Context rot experiment.** Plant facts at different depths in contexts from 1k to 100k+ tokens. Test simple lookup *and* two-hop questions. Plot accuracy against length and position."
+    misconceptions:
+      - |-
+        "It remembers our conversation." The client resends the history every time.
+      - |-
+        "A 1M-token context means it uses 1M tokens well."
+      - |-
+        "It knows what it doesn't know." Calibration is imperfect.
+      - |-
+        "It *just* predicts the next word, so it can't reason," and its mirror image, "it's basically AGI." Both framings are useless for engineering.
+      - |-
+        "Tool calling means the model runs code."
+      - |-
+        "Fine-tuning is how you teach it our company's data."
+    more_resources:
+      - group: Start here (visual and intuitive first)
+        resources:
+          - name: Andrej Karpathy — Deep Dive into LLMs like ChatGPT
+            url: https://www.youtube.com/watch?v=7xTGNNLPyMI
+            meta:
+              - Video
+              - Beginner
+              - Free
+              - 3.5 hrs
+            why: The full pipeline (data → tokens → pretraining → SFT → RL → reasoning models) for a general audience. **If you watch only one video in this roadmap, watch this one.**
+          - title: "**3Blue1Brown, chapters 5–7:** [Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M), [Attention](https://www.youtube.com/watch?v=eMlx5fFNoYc), [How LLMs store facts](https://www.youtube.com/watch?v=9-Jl0dxWQs8)"
+            meta:
+              - Video
+              - Beginner
+              - Free
+              - ~1.5 hrs
+            why: The most beautiful explanation of attention available.
+          - name: Jay Alammar — The Illustrated Word2vec
+            url: https://jalammar.github.io/illustrated-word2vec/
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 45 min
+            why: The friendliest introduction to embeddings.
+          - title: "**[Jay Alammar — The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)** and **[The Illustrated GPT-2](https://jalammar.github.io/illustrated-gpt2/)**"
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - ~1 hr each
+            why: Classic step-by-step diagrams.
+          - name: Transformer Explainer
+            url: https://poloclub.github.io/transformer-explainer/
+            meta:
+              - Interactive
+              - Beginner
+              - Free
+              - 30 min
+            why: Runs GPT-2 in your browser. Type text, watch attention and the next-token probabilities, move the temperature slider.
+          - name: LLM Visualization (Brendan Bycroft)
+            url: https://bbycroft.net/llm
+            meta:
+              - Interactive
+              - Beginner
+              - Free
+              - 30 min
+            why: A 3D walk-through of every computation in a small GPT.
+          - name: Tiktokenizer
+            url: https://tiktokenizer.vercel.app/
+            meta:
+              - Interactive
+              - Beginner
+              - Free
+              - 15 min
+            why: See exactly how text becomes tokens. The [OpenAI tokenizer](https://platform.openai.com/tokenizer) is similar.
+          - name: DeepLearning.AI — How Transformer LLMs Work
+            url: https://www.deeplearning.ai/courses/how-transformer-llms-work
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~1.5 hrs
+            why: A visual short course by Jay Alammar and Maarten Grootendorst.
+      - group: Core (build it yourself)
+        resources:
+          - name: "Karpathy — Let's build GPT: from scratch, in code"
+            url: https://www.youtube.com/watch?v=kCc8FmEb1nY
+            meta:
+              - Video + Code
+              - Intermediate
+              - Free
+              - 2 hrs of video + ~6 hrs of typing along
+            why: "You build a working transformer. Code: [nanoGPT](https://github.com/karpathy/nanoGPT)."
+          - name: Karpathy — Let's build the GPT Tokenizer
+            url: https://www.youtube.com/watch?v=zduSFxRajkE
+            meta:
+              - Video + Code
+              - Intermediate
+              - Free
+              - 2 hrs
+            why: BPE from scratch, and why tokenization causes so many weird LLM behaviors.
+          - title: "**[Sebastian Raschka — Build a Large Language Model (From Scratch)](https://www.manning.com/books/build-a-large-language-model-from-scratch)** + **[free code repo](https://github.com/rasbt/LLMs-from-scratch)**"
+            meta:
+              - Book
+              - Beginner–Intermediate
+              - Free code / paid book
+              - 30–40 hrs
+            why: The gentlest *complete* path from tokenizer to a working, fine-tuned GPT, one small step at a time.
+          - title: "**[Hands-On Large Language Models — Alammar & Grootendorst](https://www.llm-book.com/)** + **[code](https://github.com/HandsOnLLM/Hands-On-Large-Language-Models)**"
+            meta:
+              - Book
+              - Beginner
+              - Free code / paid book
+            why: About 300 illustrations covering tokens, embeddings, attention, RAG and fine-tuning. Very approachable.
+          - name: Hugging Face — LLM Course
+            url: https://huggingface.co/learn/llm-course
+            meta:
+              - Course
+              - Beginner–Intermediate
+              - Free
+            why: Practical tokenizers and models with the HF ecosystem.
+          - name: Hugging Face — How to generate text (decoding methods)
+            url: https://huggingface.co/blog/how-to-generate
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: Greedy, beam, top-k and top-p, with code.
+          - name: Chip Huyen — Sampling for Text Generation
+            url: https://huyenchip.com/2024/01/16/sampling.html
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 45 min
+            why: Temperature, top-p, structured outputs, and why hallucinations happen.
+          - name: Hugging Face — Chat templates
+            url: https://huggingface.co/docs/transformers/main/en/chat_templating
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - 30 min
+            why: You need this for the "chat template X-ray" project below.
+          - name: Hugging Face — Illustrating RLHF
+            url: https://huggingface.co/blog/rlhf
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 30 min
+            why: The RLHF pipeline, visually.
+          - title: "**[Maarten Grootendorst — A Visual Guide to Reasoning LLMs](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-reasoning-llms)** and **[Jay Alammar — The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1)**"
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - ~1 hr each
+            why: How reasoning models are trained and why they "think."
+      - group: Alternatives
+        resources:
+          - name: The Hundred-Page Language Models Book — Andriy Burkov
+            url: https://thelmbook.com/
+            meta:
+              - Book
+              - Beginner–Intermediate
+              - Paid
+            why: A concise path from basics to transformers, with code.
+          - name: Stanford CME 295 — Transformers & LLMs
+            url: https://cme295.stanford.edu/
+            meta:
+              - Course
+              - Intermediate
+              - Free
+            why: A compact lecture course. Its [cheat sheets](https://github.com/afshinea/stanford-cme-295-transformers-large-language-models) are great for revision.
+      - group: Go deeper
+        resources:
+          - name: Karpathy — Let's reproduce GPT-2 (124M)
+            url: https://www.youtube.com/watch?v=l8pRSuU81PU
+            meta:
+              - Video
+              - Intermediate–Advanced
+              - Free
+              - 4 hrs
+            why: "Real training engineering: mixed precision, FlashAttention, distributed training."
+          - name: Jay Mody — GPT in 60 Lines of NumPy
+            url: https://jaykmody.com/blog/gpt-from-scratch/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 1–2 hrs
+            why: A whole GPT forward pass in 60 lines. A great check that you've "got it."
+          - name: The Annotated Transformer (Harvard NLP)
+            url: https://nlp.seas.harvard.edu/annotated-transformer/
+            meta:
+              - Article + Code
+              - Intermediate
+              - Free
+            why: The original paper, implemented line by line.
+          - name: Sebastian Raschka — The Big LLM Architecture Comparison
+            url: https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: How modern open models differ (GQA, MoE, latent attention, normalization choices).
+          - name: kipply — Transformer Inference Arithmetic
+            url: https://kipp.ly/p/transformer-inference-arithmetic
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: KV cache and memory math, done properly.
+          - name: Chroma — Context Rot
+            url: https://www.trychroma.com/research/context-rot
+            meta:
+              - Report
+              - Intermediate
+              - Free
+            why: Measures how performance degrades as input grows.
+          - name: Thinking Machines — Defeating Nondeterminism in LLM Inference
+            url: https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: Why temperature 0 still varies.
+          - name: Why Language Models Hallucinate (OpenAI, 2025)
+            url: https://arxiv.org/abs/2509.04664
+            meta:
+              - Paper
+              - Intermediate
+              - Free
+            why: Hallucination as a consequence of training and evaluation incentives.
+          - name: Anthropic — Tracing the thoughts of a large language model
+            url: https://www.anthropic.com/research/tracing-thoughts-language-model
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+            why: A peek inside a model's computation.
+          - name: Karpathy — State of GPT (Microsoft Build 2023)
+            url: https://www.youtube.com/watch?v=bZQun8Y4L2A
+            meta:
+              - Video
+              - Beginner
+              - Free
+              - 45 min
+            why: The training pipeline and practical prompting advice.
+          - name: Stanford CS224N — NLP with Deep Learning
+            url: https://web.stanford.edu/class/cs224n/
+            meta:
+              - Course
+              - Intermediate
+              - Free
+            why: The full academic NLP course, if you want breadth.
+          - title: "**Papers** (read *after* building; the Library lists them in order): Attention Is All You Need, GPT-3, InstructGPT, Chain-of-Thought, Scaling Laws, Chinchilla, DeepSeek-R1, Lost in the Middle."

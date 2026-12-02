@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Learning Roadmap</title>
+  <meta name="description" content="A guided roadmap for learning AI engineering: a 16-week agent engineering route and a 15-month first-principles route.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap-wide topbar-inner">
+      <a class="brand" href="#/">AI Learning Roadmap</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#/" data-nav="home">Start</a>
+        <a href="#/route/agents" data-nav="route">Roadmap</a>
+        <a href="#/projects" data-nav="projects">Projects</a>
+        <a href="#/concepts" data-nav="concepts">Concepts</a>
+        <a href="#/library" data-nav="library">Library</a>
+        <a href="#/skills" data-nav="skills">Skills</a>
+        <a href="#/toolkit" data-nav="toolkit">Toolkit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="wrap-wide footer-inner">
+      <div>
+        <p id="storage-note">Your ticks are saved in this browser on this computer.</p>
+        <div class="footer-actions">
+          <button type="button" class="btn-quiet" id="export-btn">Export progress</button>
+          <label class="btn-quiet file-btn">Import progress<input type="file" id="import-input" accept="application/json,.json"></label>
+          <button type="button" class="btn-quiet" id="reset-btn">Reset progress</button>
+        </div>
+      </div>
+      <p class="footer-sources">The 16-week route was last reviewed on 18 October 2026 and the 15-month route's links were checked on 22 September 2026. Course catalogs change, so check a course page before you start it.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="site-data.js"></script>
+  <script>
+    if (!window.ROADMAP) document.getElementById("main").innerHTML =
+      '<div class="wrap"><h1>Build the content first</h1><p>Run <code>pip install -r requirements.txt</code>, then <code>python3 scripts/build.py</code>, then reload this page.</p></div>';
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# 16-week route, Phase 5: Evaluation and production
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r5
+phase: 5
+marker: "5"
+label: Phase 5
+title: Evaluation and production
+when: Weeks 14–15
+milestone: prod
+intro: "Prove your agents work: evaluation datasets, traces, LLM-as-judge, latency and cost monitoring, and optimising with evidence."
+courses:
+  - num: "32"
+    title: Evaluate AI Applications
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/evaluate-ai-applications-pxds7
+    topics: Representative eval datasets, failure analysis, quality checks and regression prevention.
+    when: Week 14
+    practice: Build a repeatable eval suite for the FinTech agent and RAG knowledge base.
+    recommendation: High-value developer course; evaluation remains essential across models.
+    action: Complete + learn deeply
+  - num: "33"
+    title: LangChain Academy + LangSmith Docs
+    links:
+      - text: LangChain Academy
+        url: https://academy.langchain.com/
+      - text: LangSmith Docs
+        url: https://docs.langchain.com/langsmith/observability
+    topics: Agent traces, failure investigations, evaluators, dataset experiments and quality iteration; choose the current observability/evals class.
+    when: Weeks 14–15
+    practice: "**Project 5 — Production Agent Evaluation Platform:** metrics, traces, regression tests and dashboards."
+    recommendation: "Catalog course names change: rely on current Academy plus official docs."
+    action: Learn deeply (selected course)
+  - num: "34"
+    title: Arize Phoenix + Ragas + OpenTelemetry
+    links:
+      - text: Arize Phoenix
+        url: https://arize.com/phoenix
+      - text: Ragas
+        url: https://docs.ragas.io/
+      - text: OpenTelemetry
+        url: https://opentelemetry.io/docs/
+    topics: LLM-as-judge, faithfulness, retrieval metrics, distributed traces, latency, token / cost monitoring.
+    when: Weeks 14–15
+    practice: Trace tool calls end-to-end; evaluate a fixed dataset before changing prompts / models.
+    recommendation: Pick one primary observability system; compare others briefly.
+    action: Learn deeply (one stack)
+  - num: "35"
+    title: Optimize AI Application Performance
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/optimize-ai-application-performance-1k50h
+    topics: Production quality vs latency, cost, throughput and reliability using performance evidence.
+    when: Week 15
+    practice: Benchmark quality, latency and cost before / after optimization.
+    recommendation: Short, targeted production-engineering course.
+    action: Complete
+project:
+  title: Project 5 — Production Evaluation & Observability
+  when: Weeks 14–15
+  credible: Evaluation datasets, traces, latency / cost, failure taxonomy, regression tests, dashboard and secure deployment.
+  checkpoint: Show a before / after comparison with evaluation evidence.

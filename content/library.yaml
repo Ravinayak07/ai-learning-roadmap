@@ -1,0 +1,198 @@
+# Library-only content. Every stage resource also shows in the Library automatically.
+
+papers:
+  - after: After Stage D
+    papers:
+      - title: Attention Is All You Need (2017)
+        url: https://arxiv.org/abs/1706.03762
+        difficulty: 2
+        note: Read it after building nanoGPT.
+      - title: Language Models are Few-Shot Learners, GPT-3 (2020)
+        url: https://arxiv.org/abs/2005.14165
+        difficulty: 1
+        note: Intro and in-context learning sections only.
+      - title: Scaling Laws for Neural Language Models (2020)
+        url: https://arxiv.org/abs/2001.08361
+        difficulty: 2
+        note: Skim the figures.
+      - title: Training Compute-Optimal LLMs, Chinchilla (2022)
+        url: https://arxiv.org/abs/2203.15556
+        difficulty: 2
+        note: Skim the figures.
+      - title: Chain-of-Thought Prompting (2022)
+        url: https://arxiv.org/abs/2201.11903
+        difficulty: 1
+      - title: Training LMs to follow instructions, InstructGPT (2022)
+        url: https://arxiv.org/abs/2203.02155
+        difficulty: 2
+        note: The RLHF recipe.
+      - title: Lost in the Middle (2023)
+        url: https://arxiv.org/abs/2307.03172
+        difficulty: 1
+      - title: DeepSeek-R1 (2025)
+        url: https://arxiv.org/abs/2501.12948
+        difficulty: 2
+        note: Read The Illustrated DeepSeek-R1 first.
+      - title: Why Language Models Hallucinate (2025)
+        url: https://arxiv.org/abs/2509.04664
+        difficulty: 1
+  - after: After Stage F
+    papers:
+      - title: Retrieval-Augmented Generation (2020)
+        url: https://arxiv.org/abs/2005.11401
+        difficulty: 1
+      - title: HNSW (2016)
+        url: https://arxiv.org/abs/1603.09320
+        difficulty: 3
+        note: Optional; the Pinecone article covers it.
+      - title: ColBERT (2020)
+        url: https://arxiv.org/abs/2004.12832
+        difficulty: 2
+        note: Optional.
+      - title: GraphRAG (2024)
+        url: https://arxiv.org/abs/2404.16130
+        difficulty: 2
+        note: Optional.
+  - after: After Stage G
+    papers:
+      - title: ReAct (2022)
+        url: https://arxiv.org/abs/2210.03629
+        difficulty: 1
+      - title: Toolformer (2023)
+        url: https://arxiv.org/abs/2302.04761
+        difficulty: 2
+      - title: Reflexion (2023)
+        url: https://arxiv.org/abs/2303.11366
+        difficulty: 1
+      - title: Large Language Models Cannot Self-Correct Reasoning Yet (2023)
+        url: https://arxiv.org/abs/2310.01798
+        difficulty: 1
+      - title: Generative Agents (2023)
+        url: https://arxiv.org/abs/2304.03442
+        difficulty: 1
+        note: Fun to read; the memory retrieval design.
+      - title: MemGPT (2023)
+        url: https://arxiv.org/abs/2310.08560
+        difficulty: 1
+      - title: "CoALA: Cognitive Architectures for Language Agents (2023)"
+        url: https://arxiv.org/abs/2309.02427
+        difficulty: 2
+        note: The memory taxonomy.
+      - title: "SWE-agent: Agent-Computer Interfaces (2024)"
+        url: https://arxiv.org/abs/2405.15793
+        difficulty: 2
+      - title: "CodeAct: Executable Code Actions (2024)"
+        url: https://arxiv.org/abs/2402.01030
+        difficulty: 1
+  - after: After Stage H
+    papers:
+      - title: Why Do Multi-Agent LLM Systems Fail? (2025)
+        url: https://arxiv.org/abs/2503.13657
+        difficulty: 1
+  - after: After Stage I
+    papers:
+      - title: Who Validates the Validators? (2024)
+        url: https://arxiv.org/abs/2404.12272
+        difficulty: 1
+      - title: τ-bench (2024)
+        url: https://arxiv.org/abs/2406.12045
+        difficulty: 1
+        note: Where pass^k comes from.
+      - title: Indirect Prompt Injection (2023)
+        url: https://arxiv.org/abs/2302.12173
+        difficulty: 1
+      - title: The Instruction Hierarchy (2024)
+        url: https://arxiv.org/abs/2404.13208
+        difficulty: 2
+      - title: Design Patterns for Securing LLM Agents against Prompt Injections (2025)
+        url: https://arxiv.org/abs/2506.08837
+        difficulty: 1
+      - title: Defeating Prompt Injections by Design, CaMeL (2025)
+        url: https://arxiv.org/abs/2503.18813
+        difficulty: 3
+  - after: After Stage J
+    papers:
+      - title: LoRA (2021)
+        url: https://arxiv.org/abs/2106.09685
+        difficulty: 2
+      - title: QLoRA (2023)
+        url: https://arxiv.org/abs/2305.14314
+        difficulty: 2
+      - title: DPO (2023)
+        url: https://arxiv.org/abs/2305.18290
+        difficulty: 3
+      - title: DeepSeekMath, GRPO (2024)
+        url: https://arxiv.org/abs/2402.03300
+        difficulty: 2
+      - title: vLLM / PagedAttention (2023)
+        url: https://arxiv.org/abs/2309.06180
+        difficulty: 2
+      - title: FlashAttention (2022)
+        url: https://arxiv.org/abs/2205.14135
+        difficulty: 3
+      - title: Speculative Decoding (2022)
+        url: https://arxiv.org/abs/2211.17192
+        difficulty: 2
+      - title: The Llama 3 Herd of Models (2024)
+        url: https://arxiv.org/abs/2407.21783
+        difficulty: 2
+        note: "Long but readable: a modern LLM recipe end to end."
+  - after: Any time
+    papers:
+      - title: "Rich Sutton: The Bitter Lesson (2019)"
+        url: http://www.incompleteideas.net/IncIdeas/BitterLesson.html
+        difficulty: 1
+        note: A one-page essay.
+      - title: Mamba (2023)
+        url: https://arxiv.org/abs/2312.00752
+        difficulty: 3
+        note: Expert elective.
+core_shelf:
+  - "**Karpathy:** [Neural Networks: Zero to Hero](https://karpathy.ai/zero-to-hero.html) and [Deep Dive into LLMs like ChatGPT](https://www.youtube.com/watch?v=7xTGNNLPyMI)"
+  - "**Raschka:** [*Build a Large Language Model (From Scratch)*](https://github.com/rasbt/LLMs-from-scratch)"
+  - "**Chip Huyen:** [*AI Engineering* (O'Reilly)](https://www.oreilly.com/library/view/ai-engineering/9781098166298/)"
+  - "**Anthropic engineering posts:** [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents), [Effective Context Engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [Writing Effective Tools](https://www.anthropic.com/research/writing-tools-for-agents), [Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system)"
+  - "**Cognition:** [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents), read with #4"
+  - "**[12-Factor Agents](https://github.com/humanlayer/12-factor-agents)** plus the **[Manus context-engineering post](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)**"
+  - "**[Hamel Husain's evals writing](https://hamel.dev/)**"
+  - "**Simon Willison's [prompt-injection series](https://simonwillison.net/series/prompt-injection/) and [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)**, plus the **[OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)**"
+  - "**Code to read:** [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent), then the [Codex CLI](https://github.com/openai/codex) or [Gemini CLI](https://github.com/google-gemini/gemini-cli) source"
+  - "**LangGraph's concept docs** ([graph API](https://docs.langchain.com/oss/python/langgraph/graph-api), [persistence](https://docs.langchain.com/oss/python/langgraph/persistence)), for the orchestration vocabulary even if you never use LangGraph"
+staying_current:
+  - name: Simon Willison's blog
+    url: https://simonwillison.net/
+    meta:
+      - Beginner-friendly
+    why: Near-daily, clear notes on new models, tools and security issues.
+  - name: Latent Space
+    url: https://www.latent.space/
+    why: Podcast and newsletter for AI engineers. Their [2025 AI Engineering Reading List](https://www.latent.space/p/2025-papers) is a curated paper list.
+  - name: Anthropic Engineering blog
+    url: https://www.anthropic.com/engineering
+    why: Practical agent-building posts.
+  - title: "**[Ahead of AI"
+    why: Sebastian Raschka](https://magazine.sebastianraschka.com/)** — Research explained clearly, especially model architectures.
+  - title: "**[Interconnects"
+    why: Nathan Lambert](https://www.interconnects.ai/)** — Post-training, RL and open models.
+  - title: "**[The Batch"
+    why: DeepLearning.AI](https://www.deeplearning.ai/the-batch/)** — A weekly, beginner-friendly news digest.
+  - title: "**[Chip Huyen](https://huyenchip.com/blog/)**, **[Lilian Weng](https://lilianweng.github.io/)**, **[Eugene Yan](https://eugeneyan.com/)**, **[Hamel Husain](https://hamel.dev/)**"
+    why: Occasional, high-signal long-form posts.
+  - name: Andrej Karpathy on YouTube
+    url: https://www.youtube.com/@AndrejKarpathy
+    why: Including the practical [How I use LLMs](https://www.youtube.com/watch?v=EWvNQjAaOHw).
+  - title: "**[Maxime Labonne"
+    why: LLM Course](https://github.com/mlabonne/llm-course)** — A regularly updated resource map, useful for cross-checking this roadmap.
+catalogs:
+  - name: Anthropic Claude Academy courses
+    link: "[Official course catalog](https://academy.claude.com/courses)"
+    notes: Used to account for all 27 course entries visible during this review. Anthropic also publishes tutorials and use cases; these are **not** all separate courses.
+  - name: OpenAI Academy courses
+    link: "[Official course hub](https://academy.openai.com/pages/courses)"
+    notes: Includes Foundations, 5 API Builder courses, 3 Codex Builder courses, plus leadership and education courses. The public catalog may require sign-in / client-side rendering.
+  - name: OpenAI course descriptions / learning paths
+    link: "[Official Help Center](https://help.openai.com/en/articles/20001270-openai-academy-courses)"
+    notes: The OpenAI API and Codex sub-paths can award completion certificates; course badges / pathway certificates are **not** professional certifications.
+  - name: Claude developer courses
+    link: "[Build with Claude](https://academy.claude.com/collections/build-with-claude)"
+    notes: Good place to check for added or renamed developer training.

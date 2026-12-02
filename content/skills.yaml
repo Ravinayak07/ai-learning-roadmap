@@ -1,0 +1,319 @@
+# The Skills page: the checklist and the topic map.
+# Checklist ids (f1, l2, ...) are progress ids: never reuse or renumber one. Levels: MUST, SHOULD, ADVANCED, EXPERT, ARCHITECT.
+
+checklist:
+  - group: Foundations
+    items:
+      - id: f1
+        level: MUST
+        text: Explain training as loss minimization by gradient descent; write a training loop from memory
+      - id: f2
+        level: MUST
+        text: Map overfitting, data leakage and distribution shift to their LLM-app equivalents
+      - id: f3
+        level: MUST
+        text: Choose a precision/recall operating point from business costs
+      - id: f4
+        level: MUST
+        text: Implement autograd from scratch; explain backprop as the chain rule on a graph
+      - id: f5
+        level: MUST
+        text: Estimate inference and training memory for an N-billion-parameter model
+      - id: f6
+        level: MUST
+        text: Explain why facts in weights can't be looked up, updated or deleted like database rows
+  - group: LLM internals
+    items:
+      - id: l1
+        level: MUST
+        text: Explain BPE and predict tokenization-driven failures and costs
+      - id: l2
+        level: MUST
+        text: Explain attention (Q/K/V, causal mask, heads) and draw a transformer block with the residual stream
+      - id: l3
+        level: MUST
+        text: Train a small GPT from scratch and implement a KV cache
+      - id: l4
+        level: MUST
+        text: Explain prefill vs decode, time to first token vs tokens per second, and why output tokens cost more
+      - id: l5
+        level: MUST
+        text: Explain sampling parameters and why temperature 0 isn't guaranteed deterministic
+      - id: l6
+        level: MUST
+        text: Explain pretraining → SFT → RLHF/DPO → RLVR and what each stage contributes
+      - id: l7
+        level: MUST
+        text: Show, by printing a chat template, that a conversation with tool calls is one token sequence
+      - id: l8
+        level: MUST
+        text: Explain when reasoning models are worth their cost
+      - id: l9
+        level: SHOULD
+        text: Measure effective vs advertised context yourself; compute KV-cache size
+  - group: LLM application engineering
+    items:
+      - id: a1
+        level: MUST
+        text: Write prompts as versioned, tested specifications
+      - id: a2
+        level: MUST
+        text: Implement tool calling over raw HTTP for two providers
+      - id: a3
+        level: MUST
+        text: Explain JSON mode vs constrained decoding vs parse-and-retry, and why field order matters
+      - id: a4
+        level: MUST
+        text: Design tool interfaces and measure tool-selection accuracy
+      - id: a5
+        level: SHOULD
+        text: Build an MCP server; explain what MCP does and doesn't standardize
+  - group: Retrieval
+    items:
+      - id: r1
+        level: MUST
+        text: Explain BM25, dense, hybrid and rerank retrieval, and each one's failure modes
+      - id: r2
+        level: MUST
+        text: Choose chunking and retrieval settings using recall@k or MRR on your own eval set
+      - id: r3
+        level: MUST
+        text: Diagnose retrieval vs generation failures quickly
+      - id: r4
+        level: MUST
+        text: Enforce document permissions at retrieval time
+      - id: r5
+        level: SHOULD
+        text: Explain HNSW's knobs; know when pgvector is enough
+      - id: r6
+        level: SHOULD
+        text: Argue long context vs RAG vs agentic search with cost numbers
+  - group: Agent architecture
+    items:
+      - id: g1
+        level: MUST
+        text: Distinguish automation, chatbot, workflow and agent, and pick one with justification
+      - id: g2
+        level: MUST
+        text: Write a working agent loop from memory with no framework
+      - id: g3
+        level: MUST
+        text: State exactly what's in the context window at any step of your agent, and why
+      - id: g4
+        level: MUST
+        text: Implement and compare at least two context-management strategies
+      - id: g5
+        level: MUST
+        text: List every stop condition and how it's handled; verify “done” externally
+      - id: g6
+        level: MUST
+        text: Return tool errors as observations and demonstrate recovery
+      - id: g7
+        level: SHOULD
+        text: "Design and evaluate memory: types, write/read/update/forget policies, user control"
+      - id: g8
+        level: SHOULD
+        text: Explain ReAct, plan-and-execute and reflection, and show reflection needs an external signal
+      - id: g9
+        level: SHOULD
+        text: Design risk-tiered human approval that avoids approval fatigue
+      - id: g10
+        level: SHOULD
+        text: Explain the trade-offs of code-as-action vs JSON tool calls
+  - group: Orchestration
+    items:
+      - id: o1
+        level: SHOULD
+        text: Implement state, nodes, conditional edges, reducers, checkpoints and interrupt/resume yourself
+      - id: o2
+        level: SHOULD
+        text: Map any framework's abstractions to those concepts within an hour
+      - id: o3
+        level: SHOULD
+        text: Make a long-running agent crash-safe with no double-executed side effects
+  - group: Multi-agent
+    items:
+      - id: m1
+        level: SHOULD
+        text: Name the specific problem multi-agent solves in a design, or reject it
+      - id: m2
+        level: SHOULD
+        text: Write delegation specs and compress results at boundaries
+      - id: m3
+        level: SHOULD
+        text: Measure single vs multi-agent on quality, tokens and latency
+      - id: m4
+        level: ADVANCED
+        text: Resolve shared-resource conflicts between parallel agents
+  - group: Evals and observability
+    items:
+      - id: e1
+        level: MUST
+        text: Run error analysis on 100 traces and produce a failure taxonomy
+      - id: e2
+        level: MUST
+        text: Build code graders and LLM judges, and validate judges against human labels
+      - id: e3
+        level: MUST
+        text: Evaluate agents on outcome, trajectory and cost across multiple trials (pass^k)
+      - id: e4
+        level: MUST
+        text: Instrument an agent so any run can be reconstructed from its trace
+      - id: e5
+        level: SHOULD
+        text: Gate prompt and model changes on evals in CI
+  - group: Security
+    items:
+      - id: s1
+        level: MUST
+        text: Explain why prompt injection is unsolved at the model level
+      - id: s2
+        level: MUST
+        text: Find the lethal trifecta in an architecture and break one leg of it
+      - id: s3
+        level: MUST
+        text: Exploit your own agent through indirect injection, then mitigate it and measure the result
+      - id: s4
+        level: MUST
+        text: Scope credentials to the end user and enforce authorization outside the model
+      - id: s5
+        level: SHOULD
+        text: Sandbox code execution with egress control
+      - id: s6
+        level: ADVANCED
+        text: Explain dual-LLM and CaMeL-style designs and what capability they cost
+  - group: Production
+    items:
+      - id: p1
+        level: SHOULD
+        text: Compute and reduce cost per successful task (caching, routing, compaction)
+      - id: p2
+        level: SHOULD
+        text: Design prompts and state for prompt-cache hits, and measure the hit rate
+      - id: p3
+        level: SHOULD
+        text: Implement provider fallbacks, timeouts and circuit breakers
+      - id: p4
+        level: SHOULD
+        text: Run model upgrades as eval, then shadow traffic, then canary
+      - id: p5
+        level: SHOULD
+        text: "Draw a full production architecture: gateway, durable execution, tool layer, retrieval, telemetry, eval loop"
+  - group: Model adaptation
+    items:
+      - id: d1
+        level: ADVANCED
+        text: Defend a prompt, RAG, fine-tune or distil choice for a given scenario
+      - id: d2
+        level: ADVANCED
+        text: LoRA-tune and evaluate a small model; distil a narrow task from a frontier model
+      - id: d3
+        level: ADVANCED
+        text: Serve an open model, measure throughput, and quantify quantization loss
+      - id: d4
+        level: ADVANCED
+        text: Fine-tune an embedding model and measure the retrieval gain
+  - group: Research
+    items:
+      - id: x1
+        level: EXPERT
+        text: Explain the math of RLHF, DPO and GRPO, and how reward hacking happens
+      - id: x2
+        level: EXPERT
+        text: Reproduce a key result from a new architecture paper at small scale
+      - id: x3
+        level: EXPERT
+        text: Explain superposition and the current limits of interpretability
+  - group: Architect synthesis, the real test
+    items:
+      - id: z1
+        level: ARCHITECT
+        text: Answer all 14 architecture X-ray questions (in the Toolkit) for any agent diagram
+      - id: z2
+        level: ARCHITECT
+        text: "Complete the capstone: design doc, build, eval, red-team, postmortem"
+      - id: z3
+        level: ARCHITECT
+        text: Point to the parts of your harness that exist only because of current model weaknesses, and say what you'd delete if the model improved
+topic_map:
+  - topic: "ML basics: loss, gradient descent, generalization, metrics"
+    depth: MUST
+    type: F
+  - topic: Neural nets, backpropagation, embeddings
+    depth: MUST
+    type: F
+  - topic: Tokenization, attention, transformer block
+    depth: MUST
+    type: F
+  - topic: "Inference: sampling, prefill/decode, KV cache"
+    depth: MUST
+    type: F/A
+  - topic: Training pipeline (pretrain → SFT → RLHF → RL with verifiers), conceptually
+    depth: MUST
+    type: F
+  - topic: Prompting as specification, structured outputs, tool-calling protocol
+    depth: MUST
+    type: A
+  - topic: "**Evals** (error analysis, graders, judge validation)"
+    depth: MUST
+    type: A
+  - topic: "Retrieval: BM25, dense, hybrid, rerank, chunking, IR metrics"
+    depth: MUST
+    type: A
+  - topic: Agent loop, state, **context engineering**, tool design, termination
+    depth: MUST
+    type: A
+  - topic: "**Security**: prompt injection, lethal trifecta, sandboxing, scoped credentials"
+    depth: MUST
+    type: A
+  - topic: Observability and tracing
+    depth: MUST
+    type: A
+  - topic: Memory systems (working, episodic, semantic, procedural)
+    depth: SHOULD
+    type: A
+  - topic: Planning patterns, reflection
+    depth: SHOULD
+    type: A
+  - topic: State machines, graphs, checkpointing, human-in-the-loop (HITL), durable execution
+    depth: SHOULD
+    type: A
+  - topic: Multi-agent patterns
+    depth: SHOULD
+    type: A
+  - topic: Cost and latency engineering, reliability, guardrails
+    depth: SHOULD
+    type: A
+  - topic: MCP; frameworks (LangGraph, agent SDKs), learned *after* the concepts
+    depth: SHOULD
+    type: A
+  - topic: Vector index internals (HNSW, IVF, PQ)
+    depth: SHOULD
+    type: A
+  - topic: Fine-tuning (LoRA, DPO), distillation, embedding fine-tuning
+    depth: ADVANCED
+    type: F/A
+  - topic: Self-hosted inference, quantization, serving
+    depth: ADVANCED
+    type: A
+  - topic: Architectural prompt-injection defenses (dual-LLM, CaMeL)
+    depth: ADVANCED
+    type: A/R
+  - topic: GraphRAG, ColBERT, DSPy-style prompt optimization
+    depth: ADVANCED
+    type: A
+  - topic: RL for LLMs and agents (GRPO, RLVR, agentic RL)
+    depth: EXPERT
+    type: R
+  - topic: Pretraining at scale, scaling laws in depth
+    depth: EXPERT
+    type: R
+  - topic: Mechanistic interpretability
+    depth: EXPERT
+    type: R
+  - topic: New architectures (state-space models, MoE internals, sparse attention)
+    depth: EXPERT
+    type: R
+  - topic: Tree search / MCTS agents
+    depth: EXPERT
+    type: R

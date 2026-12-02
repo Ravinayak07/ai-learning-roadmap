@@ -1,0 +1,87 @@
+# 16-week route, Phase 1: LLM APIs and your first agent
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r1
+phase: 1
+marker: "1"
+label: Phase 1
+title: LLM APIs and your first agent
+when: Weeks 1–3
+milestone: build
+intro: Call a model from code, get structured output, use tools, and write a small agent loop yourself before any framework does it for you.
+courses:
+  - num: "06"
+    title: AI Agents Course
+    provider: Hugging Face
+    url: https://huggingface.co/learn/agents-course/en/unit0/introduction
+    topics: Agent architecture, tool use, actions / observations, ReAct, smolagents, agentic RAG and framework introductions.
+    when: Weeks 1–2
+    practice: "**Mini-project:** basic tool-using agent; tool registry and action trace."
+    recommendation: "Core introduction: finish exercises and understand model/tool boundaries."
+    action: Complete + learn deeply
+  - num: "07"
+    title: Claude Platform 101
+    provider: Anthropic
+    url: https://academy.claude.com/courses/claude-platform-101
+    topics: First API call, model choice, handwritten agent loop, tool runner, context management, built-in tools and managed agents.
+    when: Week 2
+    practice: Implement a minimal agent loop directly using an SDK.
+    recommendation: Especially valuable because it exposes agent internals.
+    action: Complete + learn deeply
+  - num: 08
+    title: Building with the Claude API
+    provider: Anthropic
+    url: https://academy.claude.com/courses/building-with-the-claude-api
+    topics: API messages, prompting, structured output, tool use, PDF input, RAG, MCP, agents / workflows, caching and evaluation.
+    when: Weeks 2–3
+    practice: "**Project 1 — Document Parser API:** schema-validated extraction from PDFs / invoices with error handling."
+    recommendation: Comprehensive ~9-hour course. Complete once; later phases reinforce its RAG/MCP/agent sections.
+    action: Complete + learn deeply
+  - num: 09
+    title: Scope AI Solutions
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/scope-ai-solutions-kjplw
+    topics: Identify good AI opportunities, constraints, success measures and solution scope.
+    when: Week 3
+    practice: "Write a 1-page scope: what the parser must and must not automate."
+    recommendation: First OpenAI API Builder course; directly useful for real SaaS projects.
+    action: Complete
+  - num: "10"
+    title: Custom Agent Loop — no framework
+    topics: Model request / response, tool registry, execution loop, state, retries, timeouts, stopping rules, error handling.
+    when: Week 3
+    practice: Rebuild a tiny agent from scratch in Go, Python or TypeScript; compare with SDK Tool Runner.
+    recommendation: Architecture checkpoint; do not skip merely because a framework automates it.
+    action: Complete + learn deeply
+  - num: "11"
+    title: AI Fluency for Builders
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-fluency-for-builders
+    topics: Problem decomposition, acceptance tests, evaluating AI-generated code, human accountability and shipping criteria.
+    when: Week 3
+    practice: Add measurable acceptance criteria to the document parser.
+    recommendation: Builder-focused; complements (but does not replace) testing.
+    action: Learn briefly
+  - num: "12"
+    title: Get Started with Codex
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/get-started-with-codex-jkhsq
+    topics: Repository context, scoped changes, testing and review evidence.
+    when: Week 3
+    practice: Use an AI coding agent to implement and then independently verify one parser feature.
+    recommendation: Productivity skill rather than AI-system architecture.
+    action: Learn briefly
+  - num: "13"
+    title: Claude Code 101
+    provider: Anthropic
+    url: https://academy.claude.com/courses/claude-code-101
+    topics: Coding-agent loops, prompts, permissions, Plan Mode, CLAUDE.md, MCP connections, hooks and subagents.
+    when: Week 3
+    practice: Compare how coding agents execute tools and ask for permission.
+    recommendation: If you already use coding agents, focus on the architecture and permission lessons.
+    action: Learn briefly
+project:
+  title: Project 1 — Automated Document Parser API
+  when: Weeks 1–3
+  credible: Direct LLM API / SDK use, schema validation, extraction of PDFs/invoices, retries, error handling and a framework-free tool loop.
+  checkpoint: Test with a dataset of diverse invoices and measure extraction correctness.

@@ -1,0 +1,92 @@
+# 16-week route, Phase 4: Multi-agent systems and AI in your workflow
+# Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
+
+id: r4
+phase: 4
+marker: "4"
+label: Phase 4
+title: Multi-agent systems and AI in your workflow
+when: Weeks 11–13
+milestone: multi
+intro: Delegate work across specialised agents with a human reviewer in the loop, compare frameworks, and bring coding agents into a safe engineering workflow.
+courses:
+  - num: "24"
+    title: Introduction to Subagents
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-subagents
+    topics: Delegation, role specialization, deterministic and parallel execution, subagent supervision.
+    when: Week 11
+    practice: Build supervisor → security / testing / refactor delegation sketch.
+    recommendation: Short course with transferable multi-agent ideas.
+    action: Complete
+  - num: "25"
+    title: Google Skills — Engineer AI Agents with ADK + ADK Docs
+    links:
+      - text: Google Skills — Engineer AI Agents with ADK
+        url: https://www.skills.google/course_templates/1596
+      - text: ADK Docs
+        url: https://adk.dev/
+    topics: Agent orchestration, routing, sequential / parallel workflows, sessions, tools, subagents and evaluation.
+    when: Weeks 11–12
+    practice: Implement the same multi-agent design in ADK and compare with LangGraph.
+    recommendation: Learn the contrast in architecture; APIs may change.
+    action: Learn briefly / complete if time
+  - num: "26"
+    title: Building Effective Human-Agent Teams (beta)
+    provider: Anthropic
+    url: https://academy.claude.com/courses/building-effective-human-agent-teams
+    topics: Delegation between humans and agents, oversight, responsibilities and team operating habits.
+    when: Week 12
+    practice: Add an explicit reviewer / approval lane to the multi-agent plan.
+    recommendation: Good practical human-in-the-loop perspective.
+    action: Learn briefly
+  - num: "27"
+    title: Claude Code in Action
+    provider: Anthropic
+    url: https://academy.claude.com/courses/claude-code-in-action
+    topics: Long-running coding sessions, steering, automation, configuration and verification.
+    when: Week 12
+    practice: Test a reviewed multi-step coding task end-to-end.
+    recommendation: Productivity track rather than general agent internals.
+    action: Learn briefly
+  - num: "28"
+    title: The AI-Native SDLC Playbook
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-native-sdlc-playbook
+    topics: Incorporating AI coding agents into SDLC, verification, deployment and governance.
+    when: Week 12
+    practice: Write an engineering workflow for review, tests and safe release.
+    recommendation: Useful for real engineering work; not essential to agent internals.
+    action: Learn briefly
+  - num: "29"
+    title: Extend Codex Workflows
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/extend-codex-workflows-4e61p
+    topics: Reusable coding-agent workflows, project context and repeatable team practices with review.
+    when: Week 12
+    practice: Create a repeatable repository review workflow for your code-audit project.
+    recommendation: The second of three Codex-pathway courses.
+    action: Learn briefly
+  - num: "30"
+    title: Scale Codex Across Teams and Systems
+    provider: OpenAI
+    url: https://academy.openai.com/public/courses/scale-codex-across-teams-and-systems-jr83a
+    topics: Parallel workstreams, verification contracts, coordination, governance and safe integration.
+    when: Week 13
+    practice: Split a code change across independently reviewed agent workstreams.
+    recommendation: Useful if building coding-agent teams; more Codex-specific than general multi-agent theory.
+    action: Learn briefly
+  - num: "31"
+    title: Develop an Agent with Integrated Tools
+    provider: Microsoft Applied Skills
+    url: https://learn.microsoft.com/en-us/credentials/applied-skills/develop-an-agent-with-integrated-tools/
+    topics: Microsoft Foundry, agent tools, configurations, tool integration and hands-on assessment.
+    when: Week 13
+    practice: "**Project 4 — AI Code Review & Security Audit:** specialized agents; explicit human approval before GitHub posting / changes."
+    recommendation: Good Azure-focused assessment; completing the credential is optional.
+    action: Learn briefly / complete if credential wanted
+project:
+  title: Project 4 — Multi-Agent Code Review & Security Audit
+  when: Weeks 11–13
+  credible: Supervisor + security / testing / refactoring specialists, verified tool access, human review before external GitHub changes.
+  checkpoint: Review a real PR in a sandbox; show evidence, tests and approval steps.

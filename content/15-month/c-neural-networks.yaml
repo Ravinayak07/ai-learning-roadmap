@@ -1,0 +1,185 @@
+# 15-month route, Stage C: Neural networks
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (C1, C2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: C
+title: Neural networks
+phase: Phase 2
+when: Month 2
+hours: about 20 hours
+milestone: models
+why: The transformer is just a particular arrangement of these parts. Without them, words like weights, gradients, fine-tuning and LoRA stay magic.
+model: A neural net is a differentiable program whose parameters are found by gradient descent. Knowledge lives as patterns spread across the weights, not as records you can look up.
+ideas:
+  - A neuron is a weighted sum plus a nonlinearity. Without the nonlinearity, stacked layers collapse into one.
+  - "The training cycle: forward pass, loss, backpropagation (the chain rule over a computation graph), optimizer step."
+  - Tensor shapes and batch dimensions are the most practical skill in this stage.
+  - "This is why hallucination and RAG exist: you can't look up, edit or delete a fact inside the weights."
+steps:
+  - id: C1
+    title: Neural Networks, chapters 1–4
+    by: 3Blue1Brown
+    url: https://www.3blue1brown.com/topics/neural-networks
+    type: Video
+    time: 1.5 hrs
+  - id: C2
+    title: TensorFlow Playground
+    url: https://playground.tensorflow.org/
+    type: Interactive
+    time: 30 min
+    note: Remove the nonlinearity and watch it fail.
+  - id: C3
+    title: Building micrograd
+    by: Andrej Karpathy
+    url: https://www.youtube.com/watch?v=VMj-3S1tku0
+    type: Video + code
+    time: 2.5 hrs + 3 hrs typing along
+  - id: C4
+    title: makemore, Parts 1 and 2
+    by: Andrej Karpathy
+    type: Video + code
+    time: 4 hrs + 4 hrs typing
+    links:
+      - text: Part 1
+        url: https://www.youtube.com/watch?v=PaCmpygFfXo
+      - text: Part 2
+        url: https://www.youtube.com/watch?v=TCH_1BHY58I
+  - id: C5
+    title: Learn the Basics
+    by: PyTorch
+    url: https://docs.pytorch.org/tutorials/beginner/basics/intro.html
+    type: Docs
+    time: 3 hrs
+note: Type every line along with Karpathy. No AI-written code in the from-scratch projects.
+project:
+  title: A tiny language model
+  text: Train a character-level language model on a corpus you choose, like names or your own codebase. Sample from it at different temperatures. That's LLM sampling in miniature.
+check:
+  - You can write a training loop from memory and explain why the loss went NaN.
+  - You can estimate that a 7B-parameter model needs about 14 GB in fp16 just to run.
+  - You can explain why you can't “edit a fact” inside the weights.
+skip: CNNs and GANs in depth, TensorFlow/Keras, CUDA, deriving backprop by hand for every layer type.
+going_further:
+  - phase: 2
+    after_this_stage: read and modify training code, understand what "weights," "activations" and "gradients" physically are, and reason about GPU memory.
+    project_ideas:
+      - A micrograd-style autograd engine. Add a new operation and verify its gradient against finite differences.
+      - A character-level language model on a corpus of your choice (names, your own codebase). Sample at different temperatures. This is literally LLM sampling in miniature.
+      - "**Break training on purpose:** learning rate too high, no normalization, bad initialization. Learn to diagnose each from the loss curve."
+      - Project learned embeddings into 2D and look for clusters.
+    misconceptions:
+      - |-
+        "Facts live in specific neurons." Mostly they're distributed, stored in superposition.
+      - |-
+        "It's a black box, so there's no need to understand it."
+      - |-
+        "Neurons work like brain neurons." The analogy is loose.
+    more_resources:
+      - group: Start here
+        resources:
+          - name: 3Blue1Brown — Neural Networks, chapters 1–4
+            url: https://www.3blue1brown.com/topics/neural-networks
+            meta:
+              - Video
+              - Beginner
+              - Free
+              - ~1.5 hrs
+            why: |-
+              The best visual intuition for how networks learn:
+              1. [What is a neural network?](https://www.youtube.com/watch?v=aircAruvnKk)
+              2. [Gradient descent](https://www.youtube.com/watch?v=IHZwWFHWa-w)
+              3. [Backpropagation, intuitively](https://www.youtube.com/watch?v=Ilg3gGewQ5U)
+              4. [Backpropagation calculus](https://www.youtube.com/watch?v=tIeHLnjs5U8)
+          - name: TensorFlow Playground
+            url: https://playground.tensorflow.org/
+            meta:
+              - Interactive
+              - Beginner
+              - Free
+              - 30 min
+            why: Train a tiny network in your browser. Watch hidden layers and nonlinearities carve decision boundaries. Try removing the nonlinearity and see it fail.
+          - name: Neural Networks and Deep Learning — Michael Nielsen
+            url: http://neuralnetworksanddeeplearning.com/
+            meta:
+              - Book
+              - Beginner
+              - Free
+              - chapters 1–2 ≈ 5 hrs
+            why: A gentle, clear free online book that builds backprop from scratch.
+      - group: Core
+        resources:
+          - name: "Andrej Karpathy — Neural Networks: Zero to Hero"
+            url: https://karpathy.ai/zero-to-hero.html
+            meta:
+              - Video + Code
+              - Beginner → Intermediate
+              - Free
+              - ~15–20 hrs
+            why: |-
+              **The single best resource in this phase. Type every line along with him.**
+              1. [Building micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0) (backprop from scratch, 2.5 hrs).
+              2. [makemore Part 1](https://www.youtube.com/watch?v=PaCmpygFfXo) (bigram language model).
+              3. [makemore Part 2: MLP](https://www.youtube.com/watch?v=TCH_1BHY58I), then Parts 3–5.
+              Code: [nn-zero-to-hero](https://github.com/karpathy/nn-zero-to-hero), [micrograd](https://github.com/karpathy/micrograd).
+          - name: PyTorch — Learn the Basics
+            url: https://docs.pytorch.org/tutorials/beginner/basics/intro.html
+            meta:
+              - Docs
+              - Beginner
+              - Free
+              - ~3 hrs
+            why: Tensors, autograd, datasets and the training loop in the framework you'll actually use.
+      - group: Alternatives (pick one if Karpathy's style doesn't click)
+        resources:
+          - name: fast.ai — Practical Deep Learning for Coders
+            url: https://course.fast.ai/
+            meta:
+              - Course
+              - Beginner
+              - Free
+            why: "Top-down: build first, theory later. Great for developers."
+          - name: MIT 6.S191 — Introduction to Deep Learning
+            url: https://introtodeeplearning.com/
+            meta:
+              - Video lectures
+              - Beginner
+              - Free
+            why: A polished lecture series, updated yearly.
+          - name: Grokking Deep Learning — Andrew Trask
+            url: https://www.manning.com/books/grokking-deep-learning
+            meta:
+              - Book
+              - Beginner
+              - Paid
+            why: NumPy only, extremely gentle.
+          - name: Andrew Ng — Deep Learning Specialization
+            url: https://www.coursera.org/specializations/deep-learning
+            meta:
+              - Course
+              - Beginner
+              - Paid (Coursera)
+            why: Structured and thorough.
+      - group: Go deeper / reference
+        resources:
+          - name: Understanding Deep Learning — Simon Prince
+            url: https://udlbook.github.io/udlbook/
+            meta:
+              - Book
+              - Intermediate
+              - Free PDF
+            why: Modern and beautifully illustrated. An excellent reference through Phase 3.
+          - name: Dive into Deep Learning (d2l.ai)
+            url: https://d2l.ai/
+            meta:
+              - Book
+              - Intermediate
+              - Free
+            why: Runnable code for every concept.
+          - name: Karpathy — Becoming a Backprop Ninja (makemore Part 4)
+            url: https://www.youtube.com/watch?v=q8SA3rM6ckI
+            meta:
+              - Video
+              - Intermediate
+              - Free
+              - 2 hrs
+            why: Manual backprop through a real network. Do this if you want backprop to be second nature.

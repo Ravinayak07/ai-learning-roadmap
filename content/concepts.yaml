@@ -1,0 +1,305 @@
+# The Concepts page, top to bottom.
+
+core: "An LLM is a stateless function: tokens in, a probability distribution over the next token out. You call it over and over to produce text. Everything else is software that decides which tokens go in and what to do with the tokens that come out."
+consequences:
+  - point: It remembers nothing between calls.
+    detail: Anything it seems to remember, code put back into its input.
+  - point: It never executes anything.
+    detail: It writes text that asks for an action. Your code decides whether that action happens.
+  - point: It can't reliably tell your instructions from the data it reads.
+    detail: Both are tokens in one sequence. This is the root cause of prompt injection.
+  - point: "It knows only two things:"
+    detail: what's in its weights (frozen at training time) and what's in its context (chosen by you). Most agent engineering is controlling the context.
+  - point: Every call is probabilistic, and chained calls multiply error rates.
+    detail: At 95% reliability per step, a 20-step run succeeds end to end only about 36% of the time.
+llm_os:
+  - part: The LLM
+    like: the CPU
+  - part: The context window
+    like: RAM
+  - part: Retrieval and memory
+    like: the disk
+  - part: Tools
+    like: peripherals
+  - part: The harness
+    like: the operating system
+anatomy:
+  - id: ingress
+    name: Ingress
+    sub: authentication, tenant, rate limits, input guardrails
+    does: Checks identity, tenant and rate limits, and screens the input.
+    why: The model has no concept of identity. Authorization must be deterministic.
+    alt: Synchronous chat vs async jobs vs event-triggered agents.
+  - id: state
+    name: State
+    sub: history, plan and todos, variables, budget, step count
+    does: The source of truth for the run.
+    why: Makes resume, human approval, debugging and audit possible.
+    alt: A plain message list vs typed state vs an event log.
+  - id: context
+    name: Context builder
+    sub: system prompt, tool schemas, memories, retrieved docs, compacted history, latest observation
+    does: Chooses the exact tokens the model sees on this step.
+    why: The window is finite, tokens cost money, and clutter dilutes attention.
+    alt: Full history, sliding window, summarization, retrieval, or isolating work in sub-agents.
+  - id: llm
+    name: LLM call
+    sub: "stateless: tokens in, tokens out (may “think” first)"
+    does: "Maps the context to the next action: either text or a tool call."
+    why: The only component that handles open-ended language and judgment.
+    alt: Model tier, reasoning vs non-reasoning models, routing between models.
+  - id: parse
+    name: Parse and route
+    sub: final answer goes out through output guardrails; tool calls go on to policy
+    does: Interprets the output as a final answer, tool calls or a handoff.
+    why: The model's output has to become a program decision.
+    alt: Native tool calls vs parsing JSON vs code-as-action.
+  - id: policy
+    name: Policy
+    sub: allow, deny, or ask a human (interrupt, persist, resume)
+    does: Allows, denies or escalates each tool call.
+    why: The model can be wrong, or hijacked.
+    alt: Allowlists, risk tiers, human approval, policy engines.
+  - id: executor
+    name: Executor
+    sub: validate arguments, sandbox, timeout, retry, idempotency key
+    does: Runs tool calls safely.
+    why: Side effects, isolation and failures all need handling.
+    alt: In-process vs container vs microVM vs a remote service.
+  - id: env
+    name: Environment
+    sub: APIs, databases, files, browser, other agents
+    does: The world the agent changes.
+    why: It's where results come from, and it holds state of its own.
+    alt: "Environment state is state: the agent can look again instead of remembering."
+  - id: obs
+    name: Observation
+    sub: truncate, format, mark untrusted; then checkpoint, trace and check stop conditions
+    does: Formats and trims tool results before they go back into context, then loops back to State.
+    why: Raw outputs can be huge, noisy or malicious.
+    alt: Full vs truncated vs summarized vs stored with a reference.
+around:
+  - id: harness
+    name: Harness
+    does: Runs the loop and owns everything except the model's decisions.
+    why: The model is stateless and can't execute anything.
+    alt: A free loop vs an explicit graph vs a durable workflow engine.
+  - id: registry
+    name: Tool registry
+    does: Defines the available actions and how they're described.
+    why: The model picks tools from their descriptions.
+    alt: A static list vs dynamic loading or tool search; MCP vs native functions.
+  - id: memory
+    name: Memory
+    does: Keeps information across sessions.
+    why: The model is stateless.
+    alt: Files vs key-value store vs vector store vs graph.
+  - id: planner
+    name: Planner
+    does: Optional. Produces an explicit plan the harness can store and show.
+    why: Long tasks, approvals and resuming later.
+    alt: Implicit reasoning vs an explicit plan vs a code-defined workflow.
+  - id: stop
+    name: Stop controller
+    does: Decides when to stop.
+    why: The model may stop too early, or never.
+    alt: The model decides, plus hard limits, plus external verification.
+  - id: trace
+    name: Checkpoints and traces
+    does: Saves and records every step.
+    why: Crash recovery, human approval, debugging and evals.
+    alt: Framework checkpointers vs workflow engines vs event sourcing.
+walkthrough:
+  title: I was charged twice for order 8812. Please refund one.
+  key: "`[H]` = harness, `[M]` = model."
+  steps:
+    - "`[H]` Authenticate the user, load the thread's state, run input guardrails."
+    - |-
+      `[H]` Build the context:
+      - system prompt with refund policy;
+      - tool schemas: `lookup_order`, `list_charges`, `issue_refund` (requires approval), `escalate`;
+      - one relevant memory ("prefers email updates");
+      - conversation history and the new message.
+      That's about 6k tokens, with the stable prefix served from prompt cache.
+    - |-
+      `[M]` Prefill, then decode. The model may think first, then emits `tool_use: lookup_order(order_id="8812")`. The stop reason is `tool_use`.
+    - "`[H]` Validate the arguments. **Check deterministically that order 8812 belongs to this user.** Execute, truncate the result, append it as a `tool_result`."
+    - "`[M]` Calls `list_charges` and sees two identical charges."
+    - "`[M]` Calls `issue_refund(charge_id, amount)`."
+    - |-
+      `[H]` Apply policy:
+      - the amount must not exceed the charge (deterministic code);
+      - the tool is classed as irreversible, so approval is required;
+      - checkpoint and **interrupt**, then resume once approval arrives;
+      - execute with an idempotency key so a retry can't double-refund.
+    - "`[M]` Writes the final reply. The stop reason is `end_turn`."
+    - "`[H]` Output guardrail: the reply's claims must match the actual refund status. Stream the reply."
+    - |-
+      `[H]` After the run: save the trace, write memory ("refund issued for 8812"), record cost, sample the run for online evals.
+  lesson: "**The model did four things:** chose tools, filled arguments, interpreted results and wrote prose. The harness did everything else. That ratio is the lesson."
+loop_code: |-
+  def run_agent(task, tools, max_steps=25, budget_usd=2.00):
+      state = State(messages=[user(task)], plan=None, cost=0.0)
+      for step in range(max_steps):
+          ctx = build_context(state, tools)            # context engineering, memory, retrieval
+          resp = llm(ctx)                              # reasoning / planning happen here
+          state.record(resp); trace(step, ctx, resp)   # observability
+          if not resp.tool_calls:                      # model proposes termination
+              if verify(state): return resp.text       # harness verifies
+              state.add_feedback("Verification failed: ...")
+              continue
+          for call in resp.tool_calls:                 # tool selection happened inside llm()
+              decision = policy(call, state)           # security / HITL
+              if decision == "ask": decision = interrupt_for_human(state, call)
+              try:
+                  out = execute(call, timeout=30) if decision == "allow" else "DENIED by policy"
+              except Exception as e:
+                  out = f"ERROR: {e}. Check arguments and retry or choose another approach."
+              state.add_tool_result(call.id, shape(out))   # truncate, mark untrusted
+          checkpoint(state)                            # durability, resume
+          if state.cost > budget_usd or looping(state):
+              return escalate(state)                   # harness-enforced termination
+      return escalate(state, reason="max_steps")
+loop_map:
+  - code: build_context
+    meaning: context engineering, memory and retrieval
+  - code: llm
+    meaning: reasoning and planning
+  - code: policy, interrupt_for_human
+    meaning: security and human approval
+  - code: try / except
+    meaning: failure handling
+  - code: checkpoint
+    meaning: durability and resume
+  - code: verify, looping, budget
+    meaning: knowing when to stop
+lives:
+  - concept: Reasoning
+    lives_in: Tokens the model generates, visible or hidden “thinking”.
+  - concept: Planning
+    lives_in: Model-generated text, optionally saved in state as a todo list and fed back in.
+  - concept: Working memory
+    lives_in: The context window for this call, plus the harness's state for this run.
+  - concept: Long-term memory
+    lives_in: An external store, plus code that decides what to write and what to feed back in.
+  - concept: Tool selection
+    lives_in: "The model: a next-token decision shaped by the tool descriptions."
+  - concept: Tool execution
+    lives_in: Your harness. Never the model.
+  - concept: State
+    lives_in: The harness and its persistence layer, and the environment itself.
+  - concept: Stopping
+    lives_in: The model proposes it by not calling tools; the harness enforces limits and verifies.
+  - concept: Security
+    lives_in: The harness, permissions, sandbox and credentials. Never the model's judgment alone.
+  - concept: “Learning” across runs
+    lives_in: Not in the weights unless you fine-tune. It lives in memory, prompts, skill files and eval-driven edits.
+evolution:
+  - step: Traditional software
+    idea: Humans write explicit rules.
+    new_problem: You can't write rules for fuzzy perception or language.
+  - step: Machine learning
+    idea: Learn a function from examples by minimizing a loss.
+    new_problem: Humans still hand-engineer features, and it's one model per task.
+  - step: Deep learning
+    idea: Stacked layers learn their own features; quality scales with data and compute.
+    new_problem: Sequence models read one token at a time, train slowly and forget long-range context.
+  - step: Transformers (2017)
+    idea: Attention lets every token look at every other token in parallel, so training scales on GPUs.
+    new_problem: Still fine-tuned separately for each task.
+  - step: LLMs
+    idea: Scale next-token prediction on internet text for general ability; SFT and RLHF make it follow instructions.
+    new_problem: Frozen knowledge, hallucination, no private data, can't act, stateless, finite context.
+  - step: LLM applications
+    idea: "Wrap the model in software: prompts as specs, structured outputs, validation, evals."
+    new_problem: Knowledge is limited to what's in the weights.
+  - step: RAG
+    idea: Retrieve relevant documents at query time and put them in context.
+    new_problem: Retrieval runs once, decided by your code; the model still can't act.
+  - step: Tool calling
+    idea: The model emits a structured call, the harness runs it, the result goes back.
+    new_problem: One call isn't enough for multi-step tasks.
+  - step: Memory
+    idea: Persist information and feed back what's relevant.
+    new_problem: What to store, retrieve and forget; staleness; privacy.
+  - step: Agent loops
+    idea: Choose an action, run it, observe, repeat, with the model owning control flow.
+    new_problem: Errors compound, loops wander, costs balloon. When do you stop?
+  - step: Planning and reasoning
+    idea: Chain-of-thought, reasoning models trained with RL, todo lists, reflection against verifiers.
+    new_problem: More tokens and latency; plans stay brittle.
+  - step: Single agents
+    idea: Context engineering, tool design, stop conditions, human approval, checkpoints.
+    new_problem: Long tasks overflow one context; too many tools confuse one prompt; no parallelism.
+  - step: Multi-agent
+    idea: Sub-agents with isolated contexts, parallel fan-out, specialization.
+    new_problem: Coordination cost, information lost at boundaries, several times the tokens.
+  - step: Agentic workflows
+    idea: Code-defined graphs where the LLM decides only where it must.
+    new_problem: Rigid when reality doesn't match the graph.
+  - step: Production AI
+    idea: Evals, tracing, guardrails, security architecture, durable execution, cost controls.
+    new_problem: Prompt injection is unsolved; model upgrades break things.
+  - step: Advanced architectures
+    idea: Compaction, file system as memory, code as action, sandboxes, progressive disclosure of tools and skills.
+    new_problem: "Open problems: reliability over hours or days, security, evaluation."
+what_lasts:
+  rows:
+    - skill: LLM fundamentals — tokens, context windows, inference
+      risk: Low
+      recommendation: "**Master deeply:** durable model mental models."
+    - skill: Function calling and tool execution
+      risk: Low
+      recommendation: "**Master deeply:** understand the model-to-tool contract."
+    - skill: Agent architecture — planning, state, memory
+      risk: Low–Medium
+      recommendation: "**Master deeply:** transferable design patterns rather than framework internals alone."
+    - skill: RAG, embeddings and retrieval concepts
+      risk: Low–Medium
+      recommendation: "**Learn thoroughly:** specific methods and tools will change."
+    - skill: Model Context Protocol (MCP)
+      risk: Medium
+      recommendation: "**Learn the architecture:** protocols / standards may evolve."
+    - skill: LangGraph-specific APIs
+      risk: High
+      recommendation: "**Learn, don't memorize:** state and orchestration matter more."
+    - skill: Google ADK / CrewAI framework APIs
+      risk: High
+      recommendation: "**Learn as needed:** compare architectures rather than collecting frameworks."
+    - skill: Multi-agent orchestration principles
+      risk: Low–Medium
+      recommendation: "**Master deeply:** supervision, delegation, coordination and fault tolerance."
+    - skill: LLM evaluations, observability and security
+      risk: Low
+      recommendation: "**Master deeply:** essential to reliable production systems."
+    - skill: Specific models and prompting tricks
+      risk: High
+      recommendation: "**Continuously update:** models / optimizations change quickly."
+  note: "*Risk levels are qualitative judgments, not measured forecasts or guarantees.*"
+hype:
+  durable:
+    - The next-token mental model
+    - Context engineering
+    - Evals
+    - Tool design
+    - Retrieval fundamentals
+    - Security threat modeling
+    - Cost and latency math
+    - Distributed-systems reliability (your existing edge)
+  overhyped:
+    - "Multi-agent systems: real in specific cases, usually premature"
+    - "Vector databases: a commodity"
+    - "Fine-tuning: most teams don't need it"
+    - "GraphRAG: niche"
+    - "Memory products: often RAG over chat logs"
+    - "Frameworks: plumbing, not understanding"
+    - "A2A: early"
+    - “Autonomous” agents in high-stakes flows without human approval
+  noise:
+    - Prompt-hack lists
+    - Persona-theater multi-agent “companies”
+    - Unconstrained “AGI in a loop” projects
+    - Leaderboards used as buying guides
+    - Weekly “RAG is dead” takes
+    - A new framework every week
+  note: Scaffolding that makes up for model weaknesses gets deleted as models improve. Keep the harness thin where the model is strong and thick where you need determinism, security or auditability. Spend about 80% of your time on what lasts.

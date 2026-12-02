@@ -1,0 +1,16 @@
+The roadmap content in content/ (and the site-data.js file built from it) is
+licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License (CC BY-SA 4.0).
+
+Full legal text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Summary:         https://creativecommons.org/licenses/by-sa/4.0/
+
+In short: you may share and adapt this content, including commercially, if you
+credit "AI Learning Roadmap contributors" with a link to this project, say what
+you changed, and release your adaptation under the same license.
+
+The courses, videos, articles and papers the roadmap links to are not covered
+by this license. They belong to their authors.
+
+The code (index.html, app.js, styles.css and scripts/) is under the MIT
+License in LICENSE.

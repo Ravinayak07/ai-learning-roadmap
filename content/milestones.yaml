@@ -1,0 +1,31 @@
+# The shared milestones both routes pass through, in order.
+# Each stage names its milestone with `milestone: <id>`. Don't rename an id without updating those stages.
+
+milestones:
+  - id: orient
+    name: Get oriented
+    text: What LLMs are and where agents fit
+  - id: models
+    name: How models work
+    text: Math, ML, neural networks, transformers
+  - id: build
+    name: Build with LLM APIs
+    text: Prompts, structured output, tool calling
+  - id: rag
+    name: Retrieval (RAG)
+    text: Answers grounded in your documents
+  - id: agents
+    name: Agents
+    text: The loop, tools, state, context, MCP
+  - id: multi
+    name: Orchestration and multi-agent
+    text: Graphs, checkpoints, delegation
+  - id: prod
+    name: Production
+    text: Evals, tracing, security, cost
+  - id: tune
+    name: Fine-tuning and serving
+    text: When and how to leave the API
+  - id: prove
+    name: Prove it
+    text: Portfolio projects and a capstone

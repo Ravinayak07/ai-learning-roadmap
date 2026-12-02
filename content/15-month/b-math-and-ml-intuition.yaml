@@ -1,0 +1,222 @@
+# 15-month route, Stage B: Math and ML intuition
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (B1, B2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: B
+title: Math and ML intuition
+phase: Phase 1
+when: Month 1
+hours: about 22 hours
+milestone: models
+why: Almost every LLM-system idea is a classic ML idea in disguise. A test set becomes an eval set, overfitting becomes tuning a prompt until it's perfect on 20 examples, and distribution shift becomes production drift.
+model: A model is a compressed statistical summary of its training data. It's reliable on inputs like that data and unpredictable outside it.
+ideas:
+  - "Loss functions, especially cross-entropy: the loss LLMs are trained on."
+  - "Gradient descent: nudge the parameters downhill on the loss, one mini-batch at a time."
+  - Train, validation and test splits; overfitting; data leakage; distribution shift.
+  - Precision, recall and thresholds. Every guardrail and router in an agent is a classifier with this trade-off.
+  - "The math you need is small: vectors and dot products, matrix multiplication, the chain rule (intuition only), probability and softmax. Don't front-load it. Come back when something blocks you."
+steps:
+  - id: B1
+    title: Essence of Linear Algebra, chapters 1–4
+    by: 3Blue1Brown
+    url: https://www.3blue1brown.com/topics/linear-algebra
+    type: Video
+    time: 1.5 hrs
+  - id: B2
+    title: Essence of Calculus, chapters 1–4
+    by: 3Blue1Brown
+    url: https://www.3blue1brown.com/topics/calculus
+    type: Video
+    time: 1.5 hrs
+  - id: B3
+    title: Machine Learning Crash Course
+    by: Google
+    url: https://developers.google.com/machine-learning/crash-course
+    type: Course
+    time: 15 hrs
+  - id: B4
+    title: MLU-Explain visual essays
+    by: Amazon MLU
+    url: https://mlu-explain.github.io/
+    type: Interactive essays
+    time: 2.5 hrs
+    note: "Do these five: train/test/validation, bias–variance, precision & recall, ROC & AUC, logistic regression."
+tip:
+  text: Stuck on a concept? Search “StatQuest” plus the concept name.
+  url: https://www.youtube.com/@statquest
+  label: StatQuest on YouTube
+project:
+  title: The bridge project
+  text: "Build an intent classifier two ways: TF-IDF with logistic regression, and a zero-shot LLM prompt. Compare accuracy, latency and cost per 1,000 predictions. Classical ML often wins on narrow tasks, and that's a real architectural option."
+check:
+  - You can explain why models train on cross-entropy rather than accuracy. (Accuracy isn't differentiable.)
+  - You can predict why a prompt that scores 95% on 20 examples fails in production.
+  - You can pick a guardrail threshold from the business cost of false positives vs false negatives.
+skip: SVM and kernel math, the zoo of classical algorithms, deep feature engineering, XGBoost tuning, statistical proofs.
+going_further:
+  - phase: 1
+    after_this_stage: set up proper eval discipline and reason about classifier trade-offs in any agent component.
+    project_ideas:
+      - Logistic regression in NumPy, no sklearn. Plot loss curves. Deliberately overfit with polynomial features, then fix it with regularization.
+      - Leak test data into training on purpose and watch the metric inflate. Plot precision/recall against the threshold, then pick a threshold under an explicit cost of false positives vs false negatives.
+      - "**The bridge project.** Build an intent classifier two ways: TF-IDF + logistic regression, and a zero-shot LLM prompt. Compare accuracy, latency and cost per 1,000 predictions. Classical ML often wins on narrow tasks, and that is a real architectural option."
+    misconceptions:
+      - |-
+        "Accuracy is enough." It isn't with imbalanced classes.
+      - |-
+        "More data always helps." Distribution and quality dominate.
+      - |-
+        "ML = neural networks."
+    more_resources:
+      - group: Start here
+        resources:
+          - name: Google — Machine Learning Crash Course
+            url: https://developers.google.com/machine-learning/crash-course
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~15 hrs
+            why: Modern, interactive, concise. Covers loss, gradient descent, overfitting, classification metrics and more, with in-browser exercises.
+          - name: MLU-Explain (Amazon Machine Learning University)
+            url: https://mlu-explain.github.io/
+            meta:
+              - Interactive
+              - Beginner
+              - Free
+              - 20–30 min each
+            why: |-
+              Scrolling visual essays. Do these five:
+              - train/test/validation;
+              - bias–variance;
+              - precision & recall;
+              - ROC & AUC;
+              - logistic regression.
+              Some of the most intuitive explanations that exist.
+          - name: StatQuest with Josh Starmer (YouTube)
+            url: https://www.youtube.com/@statquest
+            meta:
+              - Video
+              - Beginner
+              - Free
+              - 10–20 min each
+            why: When any concept confuses you (gradient descent, cross-entropy, ROC), search "StatQuest + concept". Clear, friendly, step by step.
+          - name: Kaggle Learn — Intro to Machine Learning
+            url: https://www.kaggle.com/learn/intro-to-machine-learning
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~3 hrs
+            why: Hands-on in browser notebooks, no setup.
+      - group: Core
+        resources:
+          - name: Andrew Ng — Machine Learning Specialization
+            url: https://www.coursera.org/specializations/machine-learning-introduction
+            meta:
+              - Course
+              - Beginner
+              - Paid (Coursera; financial aid available)
+              - courses 1–2 ≈ 30 hrs
+            why: The gold standard of gentle ML teaching. Courses 1 and 2 cover everything this phase needs.
+          - title: "**The StatQuest Illustrated Guide to Machine Learning** ([StatQuest store](https://statquest.org/statquest-store/))"
+            meta:
+              - Book
+              - Beginner
+              - Paid
+            why: Picture-book style. Great if you like visual learning.
+          - name: The Hundred-Page Machine Learning Book — Andriy Burkov
+            url: http://themlbook.com/
+            meta:
+              - Book
+              - Beginner–Intermediate
+              - Paid
+              - ~8 hrs
+            why: A concise map of all of ML. Good for seeing the whole landscape.
+      - group: Go deeper
+        resources:
+          - name: Hands-On Machine Learning (Aurélien Géron) — notebooks
+            url: https://github.com/ageron/handson-ml3
+            meta:
+              - Book + Repo
+              - Intermediate
+              - Free code / paid book
+            why: Part I, chapters 1–4, if you want more practice.
+          - name: Microsoft — ML for Beginners
+            url: https://github.com/microsoft/ML-For-Beginners
+            meta:
+              - Course repo
+              - Beginner
+              - Free
+            why: A full 12-week classical ML curriculum. Optional; use it for extra practice.
+          - name: Google — Rules of Machine Learning
+            url: https://developers.google.com/machine-learning/guides/rules-of-ml
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 1 hr
+            why: Timeless production wisdom. Read it now, and again in Phase 9.
+math:
+  need:
+    - vectors, dot products and cosine similarity;
+    - matrix multiplication and tensor shapes;
+    - derivatives and the chain rule (intuition only);
+    - probability distributions;
+    - softmax, logarithms and expected value.
+  skip_until_expert: proofs, eigendecomposition in depth, measure theory, convex optimization, statistics beyond the basics.
+  tip: don't front-load math. Watch the 3Blue1Brown videos, then start Phase 1. Come back to math only when a specific concept blocks you.
+  resources:
+    - group: Start here
+      resources:
+        - name: 3Blue1Brown — Essence of Linear Algebra
+          url: https://www.3blue1brown.com/topics/linear-algebra
+          meta:
+            - Video
+            - Beginner
+            - Free
+            - ~1.5 hrs for chapters 1–4 and 9
+          why: "The best visual intuition for vectors, matrices and dot products anywhere. Start with [Chapter 1: Vectors](https://www.youtube.com/watch?v=fNk_zzaMoSs), then [Chapter 3: Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE)."
+        - name: 3Blue1Brown — Essence of Calculus
+          url: https://www.3blue1brown.com/topics/calculus
+          meta:
+            - Video
+            - Beginner
+            - Free
+            - ~1.5 hrs for chapters 1–4
+          why: Derivatives and the chain rule explained visually. Start with [The essence of calculus](https://www.youtube.com/watch?v=WUvTyaaNkzM).
+        - name: Khan Academy — Statistics & Probability
+          url: https://www.khanacademy.org/math/statistics-probability
+          meta:
+            - Course
+            - Beginner
+            - Free
+            - pick only the units you need
+          why: Probability, distributions, expected value, at your own pace.
+    - group: Core (only if the videos aren't enough)
+      resources:
+        - name: DeepLearning.AI — Mathematics for Machine Learning and Data Science
+          url: https://www.deeplearning.ai/specializations/mathematics-for-machine-learning-and-data-science
+          meta:
+            - Course
+            - Beginner
+            - Paid (Coursera subscription; financial aid available)
+            - ~30 hrs
+          why: Very gentle, taught by Luis Serrano, built specifically for ML learners.
+        - name: Khan Academy — Linear Algebra
+          url: https://www.khanacademy.org/math/linear-algebra
+          meta:
+            - Course
+            - Beginner
+            - Free
+          why: Practice problems to consolidate what 3Blue1Brown showed you.
+    - group: Reference
+      resources:
+        - name: Mathematics for Machine Learning (free book)
+          url: https://mml-book.github.io/
+          meta:
+            - Book
+            - Intermediate
+            - Free
+          why: Use it as a lookup reference, not something to read cover to cover.

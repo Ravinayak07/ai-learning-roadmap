@@ -1,0 +1,36 @@
+name: Weekly link check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Check every link
+        id: check
+        continue-on-error: true
+        run: python scripts/check_links.py --report report.md
+      - name: Open or update the broken-links issue
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create broken-link --color B60205 --description "A link that needs fixing" --force
+          num=$(gh issue list --label broken-link --state open --search "Weekly link check in:title" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file report.md
+          else
+            gh issue create --title "Weekly link check: broken links" --label broken-link --body-file report.md
+          fi

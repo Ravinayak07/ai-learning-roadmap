@@ -1,0 +1,213 @@
+# 15-month route, Stage J: Beyond the API
+# `steps` is the beginner-friendly spine, done in order. `going_further` is optional depth from the source phase(s).
+# Step ids (J1, J2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
+
+id: J
+title: Beyond the API
+phase: Phase 10
+when: Month 12
+hours: about 6 hours
+milestone: tune
+why: Knowing when to fine-tune, distil or self-host, and more often, when not to.
+model: Fine-tuning changes how the model behaves by default; context changes what it knows right now. Serving is a memory-bandwidth and batching problem.
+ideas:
+  - "Escalate in order: prompt, few-shot examples, RAG, fine-tune, distil."
+  - Don't fine-tune to inject facts. Fine-tune for format, style, narrow tasks, or lower cost through distillation.
+  - LoRA trains small adapters on top of frozen weights. For narrow tasks it's often as good as full fine-tuning.
+  - Quantization shrinks the weights so more fits in GPU memory. Always evaluate the quality cost.
+  - Self-hosting pays off only at high, steady volume, and only once you count engineering time.
+steps:
+  - id: J1
+    title: Finetuning Large Language Models
+    by: DeepLearning.AI
+    url: https://www.deeplearning.ai/courses/finetuning-large-language-models
+    type: Course
+    time: 1 hr
+  - id: J2
+    title: A Visual Guide to Quantization
+    by: Maarten Grootendorst
+    url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization
+    type: Article
+    time: 1 hr
+  - id: J3
+    title: Run a model locally with Ollama
+    url: https://ollama.com/
+    type: Hands-on
+    time: 30 min
+  - id: J4
+    title: Fine-tune with an Unsloth Colab notebook
+    url: https://unsloth.ai/docs
+    type: Hands-on
+    time: 3 hrs
+project:
+  title: Distil a narrow task
+  text: Have a frontier model label about 2,000 examples, then LoRA-tune a 1–8B open model on them. Compare accuracy, latency and cost against the frontier model and against your Stage B classifier.
+check:
+  - You can make a defensible prompt, RAG, fine-tune or distil decision for five different scenarios.
+  - You can estimate the memory and throughput needed to serve a model.
+  - You can explain why DPO needs no separate reward model.
+skip: Full pretraining, CUDA kernels, distributed-training frameworks (unless you're moving into ML infrastructure).
+going_further:
+  - phase: 10
+    after_this_stage: decide when to leave the API, run a distillation project end to end, and estimate the cost and capacity of self-hosting.
+    project_ideas:
+      - |-
+        **Distill:**
+        - have a frontier model label about 2,000 examples;
+        - LoRA-tune a 1–8B open model;
+        - compare accuracy, latency and cost against the frontier model *and* against Phase 1's logistic-regression baseline.
+      - Serve a model with vLLM on a rented GPU. Load-test throughput against concurrency. Quantize to int4 and measure the quality change on your evals.
+      - Fine-tune an embedding model on synthetic query–passage pairs from your Phase 5 corpus. Measure the gain in recall@k.
+      - (Stretch) Train GRPO on a verifiable toy task and watch RL shape behavior.
+    misconceptions:
+      - |-
+        "Fine-tune on our docs so it knows our product."
+      - |-
+        "LoRA means lower quality." For narrow tasks it's often comparable.
+      - |-
+        "Self-hosting is cheaper." Only at high, sustained utilization, and only if you count engineering time.
+      - |-
+        "Quantization is free." Always eval it, especially on reasoning and long context.
+    more_resources:
+      - group: Start here
+        resources:
+          - name: DeepLearning.AI — Finetuning Large Language Models
+            url: https://www.deeplearning.ai/courses/finetuning-large-language-models
+            meta:
+              - Course
+              - Beginner
+              - Free
+              - ~1 hr
+            why: What fine-tuning is, when to use it, and data preparation, in one sitting.
+          - name: Sebastian Raschka — Practical Tips for Finetuning LLMs Using LoRA
+            url: https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 45 min
+            why: Lessons from hundreds of LoRA experiments.
+          - name: Maarten Grootendorst — A Visual Guide to Quantization
+            url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization
+            meta:
+              - Article
+              - Beginner
+              - Free
+              - 1 hr
+            why: What quantization does to numbers and why it works, visually.
+          - name: Unsloth docs and notebooks
+            url: https://unsloth.ai/docs
+            meta:
+              - Docs + Notebooks
+              - Beginner
+              - Free
+              - 2–3 hrs
+            why: Fine-tune an open model on a free Colab GPU by following a notebook.
+          - name: Ollama
+            url: https://ollama.com/
+            meta:
+              - Tool
+              - Beginner
+              - Free
+              - 15 min
+            why: Run open models locally in minutes. Great for experiments.
+      - group: Core
+        resources:
+          - title: "**Chip Huyen — AI Engineering, chapters 7–9**"
+            meta:
+              - Book
+              - Intermediate
+              - Paid
+            why: Fine-tuning, dataset engineering and inference optimization.
+          - title: "**[Hugging Face — LLM Course](https://huggingface.co/learn/llm-course)** (fine-tuning chapters) plus **[TRL docs](https://huggingface.co/docs/trl)** and **[PEFT docs](https://huggingface.co/docs/peft)**"
+            meta:
+              - Course + Docs
+              - Intermediate
+              - Free
+            why: SFT, DPO, GRPO trainers and LoRA in practice.
+          - title: "**Raschka — *Build a Large Language Model (From Scratch)*, chapters 6–7**"
+            meta:
+              - Book
+              - Intermediate
+              - Free code / paid book
+            why: Fine-tuning for classification and instructions, from scratch.
+          - name: "NVIDIA — Mastering LLM Techniques: Inference Optimization"
+            url: https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 45 min
+            why: Batching, KV cache, quantization, parallelism.
+          - name: Baseten — A guide to LLM inference and performance
+            url: https://www.baseten.co/blog/llm-transformer-inference-guide/
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 45 min
+            why: Compute- vs memory-bound, with worked math.
+          - name: "Databricks — LLM Inference Performance Engineering: Best Practices"
+            url: https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices
+            meta:
+              - Article
+              - Intermediate
+              - Free
+              - 45 min
+            why: Latency and throughput metrics, and hardware trade-offs.
+          - name: vLLM documentation
+            url: https://docs.vllm.ai/
+            meta:
+              - Docs
+              - Intermediate
+              - Free
+            why: The most widely used open serving engine.
+          - name: Maarten Grootendorst — A Visual Guide to Mixture of Experts
+            url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts
+            meta:
+              - Article
+              - Beginner–Intermediate
+              - Free
+              - 1 hr
+            why: Why many modern models are MoE.
+          - name: DeepLearning.AI — Reinforcement Fine-Tuning LLMs with GRPO
+            url: https://www.deeplearning.ai/short-courses/reinforcement-fine-tuning-llms-grpo/
+            meta:
+              - Course
+              - Intermediate
+              - Free
+              - ~1.5 hrs
+            why: RL fine-tuning made concrete.
+      - group: Go deeper
+        resources:
+          - title: |-
+              **Papers:**
+              - [LoRA](https://arxiv.org/abs/2106.09685)
+              - [QLoRA](https://arxiv.org/abs/2305.14314)
+              - [DPO](https://arxiv.org/abs/2305.18290)
+              - [DeepSeekMath (GRPO)](https://arxiv.org/abs/2402.03300)
+              - [vLLM / PagedAttention](https://arxiv.org/abs/2309.06180)
+              - [FlashAttention](https://arxiv.org/abs/2205.14135)
+              - [Speculative Decoding](https://arxiv.org/abs/2211.17192)
+              - [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (a readable end-to-end recipe for a modern LLM)
+          - name: Horace He — Making Deep Learning Go Brrrr From First Principles
+            url: https://horace.io/brrr_intro.html
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: Compute, memory bandwidth and overhead, the three things that make GPUs slow.
+          - name: "Chip Huyen — RLHF: Reinforcement Learning from Human Feedback"
+            url: https://huyenchip.com/2023/05/02/rlhf.html
+            meta:
+              - Article
+              - Intermediate
+              - Free
+            why: RLHF explained step by step.
+          - name: Maxime Labonne — LLM Course
+            url: https://github.com/mlabonne/llm-course
+            meta:
+              - Roadmap + Notebooks
+              - Intermediate
+              - Free
+            why: Excellent fine-tuning and quantization notebooks.

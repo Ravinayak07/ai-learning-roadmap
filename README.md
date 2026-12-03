@@ -53,7 +53,7 @@ Then open `index.html` in any modern browser. Run the build again after you edit
 
 ## A note on links
 
-Course catalogs change. The 16-week route was last reviewed on 18 October 2026, and the 15-month route's links were checked on 22 September 2026. A scheduled job checks every link weekly. If a link has moved, check the provider's course catalog, then [report it](../../issues/new/choose).
+Course catalogs change. The 16-week route was last reviewed on 18 October 2026. A scheduled job checks every link on both routes weekly. If a link has moved, check the provider's course catalog, then [report it](../../issues/new/choose).
 
 ## License
 

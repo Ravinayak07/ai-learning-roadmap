@@ -2,6 +2,8 @@
 
 A free, guided roadmap for learning AI engineering: from how large language models work to building, evaluating and shipping AI agents. It tells you what to study, in what order, how deep to go, and what to build along the way. Each concept gets one recommended resource, so you don't have to choose from a hundred.
 
+**Open the roadmap: https://ravinayak07.github.io/ai-learning-roadmap/**
+
 There are two routes through the same milestones. Pick the one that fits you:
 
 - **Agent Engineering (16 weeks).** A course-based route through OpenAI Academy, Anthropic Academy, Hugging Face, LangChain Academy, DeepLearning.AI and official docs, with one portfolio project per phase. Best if you can code and want to build LLM apps and agents soon.

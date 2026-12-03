@@ -164,7 +164,7 @@ SPECS = {
         "steps": LIST({"id": TEXT, "title": TEXT, "by?": TEXT, "url?": URL, "links?": LIST(LINK), "type": TEXT, "time": TEXT,
                        "cost?": TEXT, "note?": TEXT, "optional?": BOOL}),
         "tip?": {"text": TEXT, "label": TEXT, "url": URL}, "note?": TEXT, "project?": {"title": TEXT, "text": TEXT},
-        "check": LIST(TEXT), "skip?": TEXT,
+        "check": LIST(TEXT), "skip?": TEXT, "alongside?": LIST(TEXT),
         "going_further?": LIST({"phase": INT, "name?": TEXT, "after_this_stage?": MD, "project_ideas?": LIST(MD),
                                 "misconceptions?": LIST(MD), "more_resources?": GROUPS}),
         "big_picture?": GROUPS,
@@ -333,7 +333,7 @@ def build():
             items.append(item)
         stage = {k: s.get(k) for k in ["id", "title", "phase", "when", "hours", "why", "model", "ideas"]}
         stage.update(items=items, project=s.get("project"), check=s["check"], skip=s.get("skip"))
-        for k in ["tip", "note"]:
+        for k in ["tip", "note", "alongside"]:
             if s.get(k):
                 stage[k] = s[k]
         stages.append(stage)
@@ -356,6 +356,11 @@ def build():
             big_picture += groups(s["big_picture"])
         if s.get("math"):
             math = s["math"]
+    stage_ids = [st["id"] for st in stages]
+    for st in stages:
+        for a in st.get("alongside", []):
+            if a == st["id"] or a not in stage_ids:
+                err("content/15-month stage %s > alongside" % st["id"], "'%s' should be the id of another stage" % a)
 
     # ---------- pages ----------
     concepts = load(CONTENT / "concepts.yaml", "concepts")

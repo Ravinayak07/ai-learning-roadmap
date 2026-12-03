@@ -28,7 +28,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python scripts/build.py
       - name: Collect the site files
-        run: mkdir _site && cp index.html app.js styles.css site-data.js _site/
+        run: mkdir _site && cp index.html app.js styles.css site-data.js favicon.svg social.png _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

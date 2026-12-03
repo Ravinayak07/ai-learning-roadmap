@@ -7,6 +7,8 @@ title: Building with LLMs
 phase: Phase 4
 when: Weekends, months 1–4
 hours: about 14 hours
+# `alongside`: this stage is weekend work done at the same time as these stages, so "Up next" shows it next to them.
+alongside: [B, C, D]
 milestone: build
 why: Every agent step is one LLM call. If a single call isn't reliable, a loop multiplies the unreliability.
 model: A prompt is a program written in natural language, running on a probabilistic interpreter. Version it, test it, review it.

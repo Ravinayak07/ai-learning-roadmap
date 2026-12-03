@@ -102,6 +102,15 @@
     for (const s of ROUTES[route].stages) for (const st of steps(s)) if (!state.done[st.id]) return { stage: s, step: st };
     return null;
   }
+  // A stage marked `alongside` (Stage E) is weekend work done during other stages (B to D).
+  // While you're on one of those, its next step is shown next to "Up next".
+  function alongsideOf(stage) {
+    if (!stage) return null;
+    const par = ROUTES[stage.route].stages.find((x) => x.alongside && x.alongside.includes(stage.id));
+    const step = par ? steps(par).find((x) => !state.done[x.id]) : null;
+    return step ? { stage: par, step } : null;
+  }
+  const alongsideLabel = (s) => (/weekend/i.test(s.when) ? "This weekend" : "Alongside it");
   function stageStatus(s, nu) {
     const list = s.optional ? allSteps(s) : steps(s);
     const d = countDone(list);
@@ -190,7 +199,7 @@
       <div class="project${done ? " is-done" : ""}${o.isNext ? " is-next" : ""}">
         <input type="checkbox" data-id="${p.id}"${done ? " checked" : ""} aria-label="Built: ${esc(p.title)}">
         <div class="project-main">
-          <p class="project-title">${esc(p.title)}${o.isNext ? '<span class="next-flag">Up next</span>' : ""}</p>
+          <p class="project-title">${esc(p.title)}${o.isNext ? `<span class="next-flag">${esc(o.nextLabel || "Up next")}</span>` : ""}</p>
           ${o.where ? `<p class="project-where">${o.where}</p>` : ""}
           <p>${p.checkHtml ? "<strong>What makes it credible:</strong> " : ""}${p.textHtml}</p>
           ${p.checkHtml ? `<p><strong>Completion checkpoint:</strong> ${p.checkHtml}</p>` : ""}
@@ -212,7 +221,7 @@
       </dl>`;
   }
 
-  function stageName(s) { return `${s.label}: ${s.title}`; }
+  function stageName(s) { return s.finish ? s.title : `${s.label}: ${s.title}`; }
   function stageHref(s) { return `#/route/${s.route}/${s.id}`; }
 
   // =====================================================================
@@ -280,7 +289,15 @@
         <p class="continue-title">${esc(title)}</p>
         <p class="continue-where">${esc(R.name)}, ${esc(stageName(nu.stage))}</p>
         <a class="btn" href="${stageHref(nu.stage)}">Continue</a>
+        ${alsoLine(nu.stage)}
       </div>`;
+  }
+
+  function alsoLine(stage) {
+    const al = alongsideOf(stage);
+    if (!al) return "";
+    const t = al.step.kind === "project" ? `Build ${al.step.title}` : al.step.title;
+    return `<p class="continue-also"><strong>${alongsideLabel(al.stage)}:</strong> <a href="${stageHref(al.stage)}">${esc(t)}</a>, ${esc(stageName(al.stage))}</p>`;
   }
 
   function routeFacts(route) {
@@ -406,7 +423,23 @@
         <p class="upnext-title"><span class="hl">${esc(title)}</span></p>
         ${where}${body}
         <div class="actions">${actions}</div>
+        ${upNextAlsoHTML(s)}
       </section>`;
+  }
+
+  function upNextAlsoHTML(stage) {
+    const al = alongsideOf(stage);
+    if (!al) return "";
+    const st = al.step, s = al.stage, inStage = steps(s);
+    const title = st.kind === "project" ? `Build ${st.title}` : st.title;
+    const open = st.url ? link(st.url, "Open the resource", "btn-secondary") : `<a class="btn-secondary" href="${stageHref(s)}">Open the stage</a>`;
+    return `
+      <div class="upnext-also">
+        <h3 class="upnext-label">${alongsideLabel(s)}</h3>
+        <p class="upnext-also-title">${esc(title)}</p>
+        <p class="upnext-where">${esc(stageName(s))}, ${esc(lcFirst(s.when))}. ${countDone(inStage)} of ${inStage.length} done in this stage.</p>
+        <div class="actions">${open}<button type="button" class="btn-secondary" data-mark="${st.id}">Mark as done</button></div>
+      </div>`;
   }
 
   function stageRowHTML(s, nu) {
@@ -415,7 +448,7 @@
     const res = s.items.filter((i) => !i.optional).length;
     const bits = [s.when];
     if (res) bits.push(`${res} ${res === 1 ? "resource" : "resources"}`);
-    if (s.project) bits.push(s.finish ? "5 steps" : "1 project");
+    if (s.project) bits.push(s.finish ? "1 project in 5 steps" : "1 project");
     if (s.optional) bits.push("optional");
     return `
       <li class="srow is-${st}${s.optional ? " is-optional" : ""}">
@@ -424,6 +457,7 @@
           <span class="srow-title">${esc(stageName(s))}</span>
           <span class="srow-meta">${esc(bits.join(", "))}</span>
           ${st === "current" ? `<span class="here">${routeStarted(s.route) ? "You are here" : "Start here"}</span>` : ""}
+          ${st !== "current" && nu && (alongsideOf(nu.stage) || {}).stage === s ? `<span class="here here-also">${alongsideLabel(s)}</span>` : ""}
           <span class="sr-only">(${statusWord[st]})</span>
         </a>
         <span class="srow-count">${countDone(list)} of ${list.length}</span>
@@ -567,11 +601,22 @@
     return fold(`proj-${s.id}`, `All project ideas for this stage (${n})`, body);
   }
 
+  // On B to D: point to the stage that runs alongside them. (Stage E's own page says so in its content note.)
+  function alongsideNoteHTML(s) {
+    const list = ROUTES[s.route].stages;
+    const par = list.find((x) => x.alongside && x.alongside.includes(s.id));
+    if (!par) return "";
+    const d = countDone(steps(par)), n = steps(par).length;
+    return `<p class="note"><strong>${/weekend/i.test(par.when) ? "On weekends" : "In parallel"}, alongside this stage:</strong> <a href="${stageHref(par)}">${esc(stageName(par))}</a>. ${d} of ${n} done.</p>`;
+  }
+
   function viewStage(r) {
     const s = stageById(r.route, r.stage);
     const nu = nextUp(r.route);
-    const nextId = nu && nu.stage === s ? nu.step.id : null;
-    const nextLabel = routeStarted(r.route) ? "Up next" : "Start here";
+    const al = nu && nu.stage !== s ? alongsideOf(nu.stage) : null;
+    const weekend = al && al.stage === s;
+    const nextId = nu && nu.stage === s ? nu.step.id : weekend ? al.step.id : null;
+    const nextLabel = weekend ? alongsideLabel(s) : routeStarted(r.route) ? "Up next" : "Start here";
     const list = s.optional ? allSteps(s) : steps(s);
     const head = (lede, extra) => `
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#/route/${s.route}">${esc(ROUTES[s.route].name)}</a> <span aria-hidden="true">/</span> <span>${esc(s.label)}</span></nav>
@@ -628,7 +673,8 @@
         <blockquote class="model"><span class="model-label">Mental model</span>${esc(s.model)}</blockquote>
         <section aria-labelledby="ideas-h"><h2 id="ideas-h">Key ideas</h2><ul class="ideas">${s.ideas.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
         ${itemsBlock}
-        ${s.project ? `<section aria-labelledby="build-h"><h2 id="build-h">Build</h2>${projectHTML(s.project, { isNext: nextId === s.project.id })}${moreProjectsHTML(s)}</section>` : ""}
+        ${alongsideNoteHTML(s)}
+        ${s.project ? `<section aria-labelledby="build-h"><h2 id="build-h">Build</h2>${projectHTML(s.project, { isNext: nextId === s.project.id, nextLabel })}${moreProjectsHTML(s)}</section>` : ""}
         <section aria-labelledby="check-h"><h2 id="check-h">You've got it when…</h2><ul class="checks">${s.check.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
         ${goingFurtherHTML(s)}
         ${crossHTML(s)}

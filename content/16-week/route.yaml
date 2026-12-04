@@ -11,7 +11,8 @@ pace: 16 weeks of core work, at a flexible pace. Short courses fit into spare ti
 cross_text: Want the theory behind this? The 15-month route covers it from first principles.
 goal: Learn AI fundamentals, agent architecture, RAG, MCP, multi-agent systems, evaluation and deployment — without becoming dependent on a single framework.
 important: This is a **16-week core roadmap**, *not* a promise that every catalog course can be completed deeply in 16 weeks. Optional and duplicate material is explicitly marked so the full catalog doesn't derail the main projects. Your project work matters more than badge completion.
-last_reviewed: 18 October 2026. Official course catalogs evolve; check links and curricula before starting.
+# The date someone last re-read this whole route. Change it here only: the footer and the route page both show it.
+last_reviewed: 18 October 2026
 legend:
   - action: Complete + learn deeply
     what: Finish the course and exercises, rebuild concepts yourself, and apply them to the phase project.

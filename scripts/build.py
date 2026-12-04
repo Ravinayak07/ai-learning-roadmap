@@ -149,7 +149,7 @@ COURSE = {"num": TEXT, "title": TEXT, "provider?": TEXT, "url?": URL, "links?": 
 
 SPECS = {
     "milestones": {"milestones": LIST({"id": TEXT, "name": TEXT, "text": TEXT})},
-    "agents-route": dict(ROUTE_CARD, **{"goal": MD, "important": MD, "last_reviewed": MD,
+    "agents-route": dict(ROUTE_CARD, **{"goal": MD, "important": MD, "last_reviewed": TEXT,
                                         "legend": LIST({"action": TEXT, "what": MD, "counts_toward_16_weeks": MD}), "optional_intro": MD}),
     "agents-stage": {"id": TEXT, "phase": INT, "marker": TEXT, "label": TEXT, "title": TEXT, "when": TEXT, "milestone": TEXT,
                      "optional?": BOOL, "intro": TEXT, "courses": LIST(COURSE),
@@ -267,6 +267,9 @@ def build():
 
     # ---------- 16-week route ----------
     a_route = load(CONTENT / "16-week" / "route.yaml", "agents-route")
+    months = "January|February|March|April|May|June|July|August|September|October|November|December"
+    if a_route and not re.fullmatch(r"\d{1,2} (%s) \d{4}" % months, a_route["last_reviewed"]):
+        err("content/16-week/route.yaml > last_reviewed", "should be a date like '18 October 2026'")
     agent_stages, core, deliverables, nums = [], [], [], {}
     for f in stage_files("16-week", r"^\d+-.*\.yaml$"):
         s = load(f, "agents-stage")
@@ -430,7 +433,7 @@ def build():
                            "text": plain(" ".join([e["topic"], e["why"], e["start_with"], e["deeper"]]))} for e in capstone["electives"]],
         },
         "agents": {
-            "goalHtml": inline(a_route["goal"]), "reviewedHtml": inline(a_route["last_reviewed"]),
+            "goalHtml": inline(a_route["goal"]), "reviewed": a_route["last_reviewed"],
             "importantHtml": inline(a_route["important"]),
             "legend": [{"action": l["action"], "whatHtml": inline(l["what"]), "deadlineHtml": inline(l["counts_toward_16_weeks"])}
                        for l in a_route["legend"]],

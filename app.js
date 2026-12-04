@@ -477,7 +477,7 @@
       ? fold("optional", `Optional courses: listed, but not required for the 16 weeks (${R.extras.length})`,
           `<p>${G.agents.optionalIntroHtml}</p><ul class="items">${R.extras.map((it) => itemHTML(it)).join("")}</ul>`) +
         `<p class="note"><strong>Important:</strong> ${G.agents.importantHtml}</p>
-         <p class="small muted">Last reviewed: ${G.agents.reviewedHtml}</p>`
+         <p class="small muted">Last reviewed: ${esc(G.agents.reviewed)}.</p>`
       : fold("timeline", "Month-by-month timeline", timelineHTML());
     return `
       <div class="wrap">
@@ -1152,6 +1152,7 @@
       if (e.target.id === "lib-q") { lib.q = e.target.value; renderLibraryResults(); }
     });
 
+    $("#reviewed-note").textContent = `The 16-week route was last reviewed on ${G.agents.reviewed}. `;
     $(".skip-link").addEventListener("click", (e) => {
       e.preventDefault();
       const h1 = $("#main h1");

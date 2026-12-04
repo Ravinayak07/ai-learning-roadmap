@@ -74,6 +74,18 @@ steps:
 
 For a resource in several parts, use `links` (a list of `text` and `url`) instead of `url`.
 
+### A stage done alongside others (15-month route)
+
+Some stages are meant to run at the same time as others. For example, Stage E's weekend builds run while you work through Stages B–D on weekdays. Mark this with `alongside`, at the top of the stage file:
+
+```yaml
+id: E
+when: Weekends, months 1–4
+alongside: [B, C, D]          # optional: ids of the stages this one runs next to
+```
+
+While a learner is on one of those stages, "Up next" also shows this stage's next step. It's labelled "This weekend" when `when` mentions weekends, and "Alongside it" otherwise. The build checks that each id is another stage on the route.
+
 ### A "going further" resource (15-month route)
 
 ```yaml
@@ -144,3 +156,4 @@ Then open `index.html` in a browser.
 
 - **Every week**, a scheduled job checks every link and opens an issue listing broken ones.
 - **Every three months**, each stage owner re-reads their stage: are these still the best resources for a beginner?
+- **After re-reading the whole 16-week route**, update `last_reviewed` in `content/16-week/route.yaml`. It's the only place the date is written; the site's footer and route page read it from there.

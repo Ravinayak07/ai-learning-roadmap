@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "revision": "7627b1e",
+  "scope": "app",
+  "framework": "Static HTML, CSS and JavaScript with hash routes",
+  "navigation": "index.html:32, app.js:941",
+  "views": "app.js:246–941",
+  "tokens": "styles.css:1–59, light and dark, Plus Jakarta Sans and DM Sans, purple and teal",
+  "spacing": "styles.css:84–86, rem gutters",
+  "motion": "styles.css:186–212,675, CSS transitions and reduced motion",
+  "build": "scripts/build.py generates site-data.js from content, Pages copies the static files",
+  "previousSystem": null
+}

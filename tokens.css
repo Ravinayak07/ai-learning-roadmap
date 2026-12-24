@@ -1,0 +1,47 @@
+/* Hallmark · genre: editorial · macrostructure: Index-First / Long Document · theme: Studio · design-system: design.md · designed-as-app */
+:root {
+  color-scheme: light;
+  --paper: oklch(98.35% .009 95);
+  --surface: oklch(99.4% .005 95);
+  --text: oklch(24% .025 163);
+  --text-2: oklch(35% .021 164);
+  --muted: oklch(45% .017 161);
+  --rule: oklch(86% .013 127);
+  --rule-strong: oklch(67% .019 151);
+  --ink: oklch(39% .076 166);
+  --ink-soft: oklch(94.8% .019 147);
+  --warn: oklch(49% .136 41);
+  --trail: oklch(55% .156 42);
+  --on-fill: oklch(99% .006 99);
+  --shadow: oklch(22% .032 163 / 16%);
+  --scrim: oklch(20% .015 155 / 42%);
+  --heading: "Newsreader", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-s: .25rem;
+  --radius-m: .375rem;
+  --speed: 150ms;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: oklch(21% .012 163);
+  --surface: oklch(25% .016 163);
+  --text: oklch(95.5% .012 98);
+  --text-2: oklch(85% .011 116);
+  --muted: oklch(75% .014 132);
+  --rule: oklch(36% .013 158);
+  --rule-strong: oklch(54% .013 158);
+  --ink: oklch(82% .085 163);
+  --ink-soft: oklch(29% .035 164);
+  --warn: oklch(79% .115 45);
+  --trail: oklch(77% .124 46);
+  --on-fill: oklch(18% .022 152);
+}
+:root {
+  --route: var(--ink);
+  --route-soft: var(--ink-soft);
+  --fill: var(--ink);
+  --ok: var(--ink);
+  --mark: var(--trail);
+}
+.map .route-foundations { --route: var(--warn); }

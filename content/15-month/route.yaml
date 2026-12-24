@@ -1,8 +1,8 @@
 name: First Principles
 length_short: 15 months
-summary: Start with math and machine learning, train a tiny language model, then build your own agents.
+summary: Start with the math behind neural networks. Train a small language model, then build an agent in Python.
 pace: Plan for 10–12 hours a week including practice. Stage times cover study only. Projects use Python. API calls and GPU time may cost extra.
-goal: Understand how models learn, then use that knowledge to build an agent from scratch.
+goal: Trace a prompt through a transformer and train a model of your own.
 timeline_note: Work through Stages B–D on weekdays and build with APIs in Stage E on weekends. Adjust the schedule to fit your project time.
 timeline:
   - month: "1"

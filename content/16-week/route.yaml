@@ -2,9 +2,9 @@
 last_reviewed: 24 December 2026
 name: Agent Engineering
 length_short: 16 weeks
-summary: Build and ship AI agents with tools, retrieval and evaluations. Start here if you already code.
+summary: If you already code, start here. Build a document parser, a reporting agent and a code review assistant.
 pace: Allow time each week for coding and testing. API calls and hosted labs may cost money.
-goal: Go from your first model call to a tested agent you can deploy.
+goal: Learn to test an agent before release and roll it back when a check fails.
 legend:
   - action: Learn briefly
     what: Skim the main ideas and try the exercise.

@@ -14,10 +14,8 @@
   <meta property="og:image" content="https://ravinayak07.github.io/ai-learning-roadmap/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Learn AI engineering. Choose Agent Engineering for 16 weeks or First Principles for about 15 months.">
+  <meta property="og:image:alt" content="Two trails show the 16-week Agent Engineering path and the 15-month First Principles path on one map.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     try {
       const theme = JSON.parse(localStorage.getItem("ai-roadmap-prefs-v1"))?.theme;
@@ -25,6 +23,7 @@
     } catch {}
   </script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tokens.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -33,7 +32,6 @@
     <div class="wrap-wide topbar-inner">
       <a class="brand" href="#/"><img src="favicon.svg" alt="" width="36" height="36">AI Roadmap</a>
       <nav id="nav" class="nav" aria-label="Main">
-        <a href="#/" data-nav="home">Home</a>
         <a href="#/route/agents" data-nav="route">Roadmap</a>
         <a href="#/projects" data-nav="projects">Projects</a>
         <a href="#/concepts" data-nav="concepts">Concepts</a>
@@ -42,12 +40,17 @@
         <a href="#/toolkit" data-nav="toolkit">Toolkit</a>
       </nav>
       <div class="utilities">
-        <button class="utility" id="search-btn" type="button" aria-label="Search roadmap" title="Search roadmap (Ctrl or ⌘ K)" aria-haspopup="dialog">
+        <button class="utility" id="search-btn" aria-keyshortcuts="Control+k Meta+k" type="button" aria-label="Search roadmap" title="Search roadmap (Ctrl or ⌘ K)" aria-haspopup="dialog">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <span>Search</span><kbd aria-hidden="true" data-shortcut="Ctrl K"></kbd>
         </button>
         <button class="utility" id="theme-btn" type="button" aria-label="Dark mode">
           <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 14.2A9.3 9.3 0 0 1 9.8 3.1a9.2 9.2 0 1 0 11.1 11.1Z"/></svg>
           <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <button type="button" class="account-button" id="account-btn" aria-haspopup="dialog" aria-controls="account-dialog" aria-label="Progress and backups">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+          <span id="account-label">Progress</span>
         </button>
         <button class="utility" id="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
@@ -65,6 +68,28 @@
     </div>
     <div id="quick-results"></div>
   </dialog>
+
+  <dialog id="account-dialog" aria-labelledby="account-heading">
+    <header>
+      <h2 id="account-heading">Save your progress</h2>
+      <form method="dialog"><button class="utility" aria-label="Close account settings">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button></form>
+    </header>
+    <p id="account-status" role="status"></p>
+    <div class="account-actions">
+      <button type="button" class="btn" id="github-login" hidden>Sign in with GitHub</button>
+      <button type="button" class="btn" id="sync-now" hidden>Sync now</button>
+      <button type="button" class="btn-quiet" id="sign-out" hidden>Sign out</button>
+      <button type="button" class="btn-quiet" id="guest-export" hidden>Export progress</button>
+    </div>
+    <div id="guest-transfer" hidden>
+      <p id="guest-count"></p>
+      <button type="button" class="btn-quiet" id="copy-guest">Copy to my account</button>
+    </div>
+  </dialog>
+
+  <dialog id="path-dialog" aria-labelledby="path-heading"></dialog>
 
   <main id="main" tabindex="-1"></main>
 
@@ -92,6 +117,7 @@
     if (!window.ROADMAP) document.getElementById("main").innerHTML =
       '<div class="wrap"><h1>Build the content first</h1><p>Run <code>pip install -r requirements.txt</code>, then <code>python3 scripts/build.py</code>, then reload this page.</p></div>';
   </script>
+  <script src="progress.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

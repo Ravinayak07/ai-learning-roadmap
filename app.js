@@ -5,7 +5,6 @@
   const G = window.GENERATED;      // course rows, extra resources and notes for both routes
   const M = window.ROUTES_META;    // stage names and the shared milestones
   if (!P || !G || !M) return;
-  const KEY = "ai-roadmap-progress-v1";
   const PREFS_KEY = "ai-roadmap-prefs-v1";
   const ROUTE_IDS = ["agents", "foundations"];
   const LEVELS = [["MUST", "Must"], ["SHOULD", "Should"], ["ADVANCED", "Advanced"], ["EXPERT", "Expert"], ["ARCHITECT", "Architect"]];
@@ -18,27 +17,16 @@
   const lcFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
   // =====================================================================
-  // Progress storage (same key and shape as earlier versions, so old ticks survive)
-  // =====================================================================
-  let storageOK = true;
-  function load(key) {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
-    catch (e) { storageOK = false; return null; }
-  }
-  function store(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); storageOK = true; }
-    catch (e) { storageOK = false; }
-  }
-  const saved = load(KEY);
-  const state = { done: saved && saved.done && typeof saved.done === "object" && !Array.isArray(saved.done) ? saved.done : {} };
-  const prefs = Object.assign({ route: null }, load(PREFS_KEY) || {});
-
-  function save() { store(KEY, { version: 1, done: state.done }); updateStorageNote(); }
-  function setDone(id, on) { if (on) state.done[id] = true; else delete state.done[id]; save(); }
-  function updateStorageNote() {
-    $("#storage-note").textContent = storageOK
-      ? "Progress is saved in this browser."
-      : "Browser storage is unavailable. Export progress to keep a copy.";
+  // Progress can follow a GitHub account. Display preferences stay on this device.
+  const state = window.createRoadmapProgress(() => {
+    hideToast();
+    if (!["library", "toolkit", "concepts"].includes(parseHash().view)) rerender();
+  });
+  const setDone = state.setDone;
+  const prefs = { route: null };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY))); } catch {}
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
   }
 
   // =====================================================================
@@ -103,7 +91,7 @@
     return null;
   }
   // A stage marked `alongside` (Stage E) is weekend work done during other stages (B to D).
-  // While you're on one of those, its next step is shown next to "Up next".
+  // Surface its next exercise above the syllabus while those stages are active.
   function alongsideOf(stage) {
     if (!stage) return null;
     const par = ROUTES[stage.route].stages.find((x) => x.alongside && x.alongside.includes(stage.id));
@@ -162,12 +150,12 @@
     return `<details class="fold" data-fold="${esc(key)}"${open ? " open" : ""}><summary>${summary}</summary><div class="fold-body">${body}</div></details>`;
   }
 
-  function itemHTML(it, nextId, nextLabel) {
+  function itemHTML(it, nextId) {
     const done = !!state.done[it.id];
     const isNext = it.id === nextId;
     const cls = `item${done ? " is-done" : ""}${isNext ? " is-next" : ""}`;
     const box = `<input type="checkbox" data-id="${esc(it.id)}"${done ? " checked" : ""} aria-label="Done: ${esc(it.title)}">`;
-    const flag = isNext ? `<span class="next-flag">${nextLabel || "Up next"}</span>` : "";
+    const flag = isNext ? `<span class="next-flag">Up next</span>` : "";
     if (it.kind === "course") {
       return `
         <li class="${cls}">
@@ -197,10 +185,12 @@
       <div class="project${done ? " is-done" : ""}${o.isNext ? " is-next" : ""}">
         <input type="checkbox" data-id="${p.id}"${done ? " checked" : ""} aria-label="Built: ${esc(p.title)}">
         <div class="project-main">
-          <p class="project-title">${esc(p.title)}${o.isNext ? `<span class="next-flag">${esc(o.nextLabel || "Up next")}</span>` : ""}</p>
+          <p class="project-title">${esc(p.title)}${o.isNext ? `<span class="next-flag">Up next</span>` : ""}</p>
           ${o.where ? `<p class="project-where">${o.where}</p>` : ""}
           <p>${p.textHtml}</p>
-          ${p.checkHtml ? `<p><strong>To finish</strong> · ${p.checkHtml}</p>` : ""}
+          ${p.checkHtml ? (o.where
+            ? `<details class="proof" data-fold="proof-${p.id}"><summary>How to test it</summary><p>${p.checkHtml}</p></details>`
+            : `<p><strong>To finish</strong> · ${p.checkHtml}</p>`) : ""}
         </div>
       </div>`;
   }
@@ -228,10 +218,7 @@
   // Home
   // =====================================================================
   const symbols = {
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    stages: '<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
-    lessons: '<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/>',
-    projects: '<path d="M3 18V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Zm0-8h18"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
     arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     chevron: '<path d="m9 6 6 6-6 6"/>',
     check: '<path d="m4 12 5 5 11-11"/>',
@@ -243,56 +230,100 @@
     return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${symbols[name]}</svg>`;
   }
 
+  // Home and bookmarked paths use the same live syllabus.
   function viewHome() {
-    const active = ROUTE_IDS.some(routeStarted);
-    return `
-      <div class="wrap-wide home">
-        <header class="hero">
-          <h1>${active ? "Your learning paths" : "Choose your learning path"}</h1>
-          <p>${active ? "Pick up where you left off. Each path saves its own progress." : "Learn AI engineering with guided lessons and hands-on projects."}</p>
-        </header>
-        <div class="route-cards">${ROUTE_IDS.map(routeCardHTML).join("")}</div>
-        <details class="fold comparison" data-fold="comparison">
-          <summary>${icon("compare")} Compare paths <span>See the stages side by side</span></summary>
-          ${journeyHTML()}
-        </details>
-      </div>`;
+    return viewRoute({ route: defaultRoute() });
   }
 
-  function routeCardHTML(route) {
-    const R = ROUTES[route];
-    const core = R.stages.filter((s) => !s.optional);
-    const list = routeSteps(route);
-    const done = countDone(list);
-    const next = nextUp(route);
-    const started = done > 0;
-    const weekend = next && alongsideOf(next.stage);
-    const projects = list.filter((x) => x.kind === "project").length;
-    const facts = [
-      ["stages", core.length, "stages"],
-      ["lessons", list.length - projects, "lessons"],
-      ["projects", projects, "projects"]
-    ];
+  function choosePath() {
+    const dialog = $("#path-dialog");
+    dialog.innerHTML = `
+      <header>
+        <h2 id="path-heading">Compare paths</h2>
+        <form method="dialog"><button type="submit" class="utility" aria-label="Close comparison">${icon("close")}</button></form>
+      </header>
+      <div class="alternatives">${ROUTE_IDS.map((id) => {
+        const path = ROUTES[id], list = routeSteps(id);
+        const n = countDone(list);
+        return `<div>
+          <a href="#/route/${id}">${esc(path.name)}${icon("arrow")}</a>
+          <p>${esc(path.lengthShort)}${n ? ` · ${n} of ${list.length} steps complete` : ""}</p>
+          <p>${esc(path.goal)}</p>
+        </div>`;
+      }).join("")}</div>
+      ${journeyHTML()}`;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  // The trail and the syllabus share markers, links and completion states.
+  function trailHTML() {
+    const trails = {
+      agents: "M65 166C110 128 136 185 168 146S210 115 248 122S302 124 325 88S370 47 397 52",
+      foundations: "M59 274C100 241 127 287 176 243S209 201 251 219S327 245 350 199S382 133 420 157S497 192 501 115"
+    };
     return `
-      <article class="route-card route-${route}">
-        <div class="landscape">
-          <img src="assets/${route}.svg" width="1080" height="410" alt="">
-          <span class="length">${icon("clock")}${esc(R.lengthShort)}</span>
-        </div>
-        <div class="card-body">
-          <h2><a href="#/route/${route}">${esc(R.name)}</a></h2>
-          <p class="route-summary">${esc(R.summary)}</p>
-          <ul class="route-facts">${facts.map(([symbol, n, label]) => `<li>${icon(symbol)}${n} ${label}</li>`).join("")}</ul>
-          ${started ? `<div class="resume">
-            ${progress(done, list.length, "steps", R.name)}
-            ${next ? `<p>Next up &nbsp;<a href="${stageHref(next.stage, next.step)}">${esc(next.step.title)}</a></p>` : "<p>Path complete!</p>"}
-            ${weekend ? `<p>This weekend &nbsp;<a href="${stageHref(weekend.stage, weekend.step)}">${esc(weekend.step.title)}</a></p>` : ""}
-          </div>` : ""}
-          <a class="btn" href="${started && next ? stageHref(next.stage, next.step) : `#/route/${route}`}">
-            ${started ? (next ? "Continue learning" : "Review path") : "Start path"}<span class="sr-only"> — ${esc(R.name)}</span>${icon("arrow")}
-          </a>
-        </div>
-      </article>`;
+      <nav class="trail" aria-label="Stage map for both learning paths">
+        <img class="terrain" src="assets/terrain.svg" alt="" width="560" height="340">
+        <svg viewBox="0 0 560 340" aria-hidden="true">
+          <defs>
+            <g id="pine" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 0v-26m-3 8 3-8 3 8-3-2m-5 8 5-9 5 9-5-4m-7 11 7-10 7 10-7-4-7 4" fill="none"/>
+              <path d="M0-26 4-16 1-18 6-10 2-13 8-4 0-8" fill="currentColor" stroke="none"/>
+            </g>
+            <g id="grove">
+              <use href="#pine" transform="translate(-15 3) scale(.73)"/>
+              <use href="#pine" transform="scale(1.12)"/>
+              <use href="#pine" transform="translate(14 7) scale(.77)"/>
+              <path d="M-26 6l10-2m-6 6 5-2M-9 2l17-3M-4 5l4-1m9 5 13-3" stroke="currentColor" fill="none"/>
+            </g>
+          </defs>
+          <g class="etching" aria-hidden="true">
+            <use href="#grove" transform="translate(291 180) scale(.76)"/>
+            <use href="#grove" x="97" y="109"/>
+            <use href="#pine" transform="translate(124 104) scale(.58)"/>
+            <use href="#grove" transform="translate(283 289) scale(.9)"/>
+            <use href="#grove" transform="translate(317 284) scale(.66)"/>
+            <use href="#grove" transform="translate(457 239) scale(.7)"/>
+            <use href="#pine" transform="translate(425 245) scale(.95)"/>
+            <g stroke="currentColor" fill="none" stroke-linejoin="round">
+              <path class="summit" d="M372 99l20-20 10-4 15-20 12 13 10-6 15-21 11 10 7 12 9 6 8 14 8 3 28 20M399 99l19-14 11-17m-38 17 8-3 18-27m-2 4-6 15 10-9m0 15 13-2 6 6 11-11 7 7 6-12 11 8 4-1 9 11m-57 10 14-22 1-11 10-22m-28 55 7-12m-26 17 9-8m57-11 11 12 8 3 7 9M485 89l13 8 11 4" />
+              <path d="M449 49l-7 15m7-10-6 15m7-10-4 11m6-8-3 6m-31-4-4 10m7-9-5 12m7-9-3 8m4-5-1 4m55 3 7 10m-4-10 6 10m2-3 6 9m-1-6 7 7M399 84l-12 10m8-4-8 7m50-16-9 14m11-12-8 12m9-9-6 8m8-6-3 5" />
+              <path transform="translate(-19 -12)" d="M173 117l14-11 9-2 8-10 6 6 11-16 9 12 6 3 4 6 18 10m-62 1 9-9 5-7m12-15-5 14-4-1-6 12m0-9-4 2m22-12 1 7 4 3 5 9m-12-11 7 9m-34-2-12 8" />
+              <path transform="translate(-24 -6)" d="M280 57q8 0 11 6 1-5 9-8m4 13q6-1 9 4 1-5 7-6m-53 7q5 0 8 4 1-4 6-5" stroke-width="1.5"/>
+            </g>
+          </g>
+          ${ROUTE_IDS.map((id) => `<path class="trail-line track-${id}" data-trail="${id}" d="${trails[id]}"/>`).join("")}
+          <path class="pennant" d="M454 42V14l24 6-24 8"/>
+        </svg>
+        ${ROUTE_IDS.map((id) => {
+          const path = ROUTES[id], next = nextUp(id);
+          return `<div class="track-${id}" data-stops="${id}">
+            ${path.stages.filter((s) => !s.optional).map((s) => {
+              const status = stageStatus(s, next);
+              const label = (s.marker === "0" ? "0 · " : "") + stageName(s);
+              return `<a href="${stageHref(s)}" class="waypoint is-${status}"
+                  aria-label="${esc(label)}, ${esc(path.name)}, ${statusWord[status]}">
+                <span>${status === "done" ? icon("check") : s.finish ? icon("flag") : esc(s.marker)}</span>
+                <small>${esc(s.title)}</small>
+              </a>`;
+            }).join("")}
+          </div>`;
+        }).join("")}
+      </nav>`;
+  }
+
+  function placeStops() {
+    for (const line of $$("[data-trail]")) {
+      const { width, height } = line.ownerSVGElement.viewBox.baseVal;
+      const stops = $$(`[data-stops="${line.dataset.trail}"] .waypoint`);
+      const length = line.getTotalLength();
+      stops.forEach((stop, index) => {
+        const point = line.getPointAtLength(length * index / Math.max(stops.length - 1, 1));
+        stop.style.left = `${point.x / width * 100}%`;
+        stop.style.top = `${point.y / height * 100}%`;
+      });
+    }
   }
 
   function stopHTML(href, name, sub, status, title) {
@@ -345,91 +376,109 @@
   // =====================================================================
   // Route overview
   // =====================================================================
-  function routeSwitchHTML(active) {
-    return `
-      <nav class="switch" aria-label="Learning paths">
-        ${ROUTE_IDS.map((id) => `<a class="route-${id}" href="#/route/${id}"${id === active ? ' aria-current="page"' : ""}>${esc(ROUTES[id].name)}</a>`).join("")}
-      </nav>`;
-  }
-
-  function upNextHTML(route, nu) {
-    if (!nu) return `
-      <section class="upnext">
-        <h2>${icon("check")} Path complete!</h2>
-        <p>${route === "agents" ? 'Your core work is done. You can explore <a href="#/route/agents/r6">fine-tuning</a> next.' : "Your capstone is complete."}</p>
-        <a class="btn" href="#/skills">Review your skills</a>
-      </section>`;
-    const { step, stage } = nu;
-    const weekend = alongsideOf(stage);
-    const label = step.kind === "project" ? "Open project" : "Open stage";
-    return `
-      <section class="upnext">
-        <h2>${icon("flag")}${routeStarted(route) ? "Up next" : "Start here"}</h2>
-        <p class="upnext-meta">${esc([stage.label, step.when || step.time || stage.when, step.cost].filter(Boolean).join(" · "))}</p>
-        <h3>${esc(step.title)}</h3>
-        <p>${step.practiceHtml || step.textHtml || esc(step.note || (step.links ? "Work through the linked resources in order." : stage.why))}</p>
-        <div class="actions">
-          <a class="btn" href="${stageHref(stage, step)}">${label}${icon("arrow")}</a>
-          ${step.url ? link(step.url, `Open lesson ${icon("external")}`, "btn-secondary") : ""}
-          <button type="button" class="mark" data-mark="${step.id}">${icon("check")}Mark as done</button>
-        </div>
-        ${weekend ? `<div class="weekend"><strong>${alongsideLabel(weekend.stage)}</strong>
-          <a href="${stageHref(weekend.stage, weekend.step)}">${esc(weekend.step.title)}</a>
-          <button type="button" class="mark" data-mark="${weekend.step.id}">${icon("check")}Mark weekend step done</button></div>` : ""}
-      </section>`;
-  }
-
   function stageRowHTML(s, nu, selected) {
     const st = stageStatus(s, nu);
-    const list = s.optional ? allSteps(s) : steps(s);
-    const meta = [s.when];
-    if (s.project && !s.finish) meta.push("1 project");
-    if (s.optional) meta.push("Optional");
-    const alongside = nu && alongsideOf(nu.stage);
-    const flag = st === "current" ? "Next up" : alongside && alongside.stage === s ? alongsideLabel(s) : "";
     return `
       <li class="srow is-${st}">
         <a href="${stageHref(s)}"${selected === s ? ' aria-current="page"' : ""}>
           <span class="marker" aria-hidden="true">${st === "done" ? icon("check") : s.finish ? icon("flag") : esc(s.marker)}</span>
-          <span class="srow-body">
-            <span class="srow-title">${esc(s.title)}</span>
-            <span class="srow-meta">${esc(meta.join(" · "))}${flag ? ` <strong>${flag}</strong>` : ""}</span>
-          </span>
+          <span class="srow-title">${esc(s.title)}</span>
           <span class="sr-only">${esc(s.label)}, ${statusWord[st]}</span>
-          <span class="srow-count">${countDone(list)}/${list.length}<span class="sr-only"> steps done</span></span>
-          ${icon("chevron")}
         </a>
       </li>`;
   }
 
+  function syllabusStage(s, next, weekend) {
+    const status = stageStatus(s, next);
+    const list = s.optional ? allSteps(s) : steps(s);
+    const n = countDone(list);
+    const lessons = list.filter((x) => x.kind !== "project").length;
+    const info = [
+      lessons && `${lessons} lesson${lessons === 1 ? "" : "s"}`,
+      s.project && (s.finish ? "Capstone" : "1 project")
+    ].filter(Boolean).join(" · ");
+    const highlight = weekend?.stage === s ? alongsideLabel(s) : s.optional ? "Optional" : "";
+    return `
+      <li class="chapter is-${status}">
+        <details data-fold="stage-${s.id}"${status === "current" ? " open" : ""}>
+          <summary>
+            <span class="marker" aria-hidden="true">${status === "done" ? icon("check") : s.finish ? icon("flag") : esc(s.marker)}</span>
+            <span class="chapter-when">${esc(s.when)}</span>
+            <span class="chapter-title">${esc(s.title)}${highlight ? ` <small>${highlight}</small>` : ""}</span>
+            <span class="chapter-size">${n ? `${n} of ${list.length} complete` : info}</span>
+            <span class="sr-only">${esc(s.label)}, ${statusWord[status]}</span>
+            ${icon("chevron")}
+          </summary>
+          <div class="chapter-body">
+            <ul>${list.map((it) => {
+              const by = it.kind === "project" ? "Project" : it.provider || it.by || it.type;
+              const current = it === next?.step || it === weekend?.step;
+              return `<li class="entry${current ? " current" : ""}">
+                <input type="checkbox" data-id="${esc(it.id)}" aria-label="Done: ${esc(it.title)}"${state.done[it.id] ? " checked" : ""}>
+                <div>
+                  <a href="${stageHref(s, it)}">${esc(it.title)}</a>
+                  ${by ? `<span>${esc(by)}</span>` : ""}
+                  ${current ? `<p>${it.practiceHtml || it.textHtml || esc(it.note || "")}</p>` : ""}
+                </div>
+                ${it.url ? link(it.url, `<span>Open<span class="sr-only"> ${esc(it.title)}</span></span>${icon("external")}`, "source") : ""}
+              </li>`;
+            }).join("")}</ul>
+            <a class="stage-link" href="${stageHref(s)}">View full stage ${icon("arrow")}</a>
+          </div>
+        </details>
+      </li>`;
+  }
+
+  function pathOption(id, selected) {
+    const path = ROUTES[id];
+    return `
+      <a class="path-option track-${id}" href="#/route/${id}"${id === selected ? ' aria-current="page"' : ""}>
+        <span class="path-name">${esc(path.name)}</span>
+        <span class="duration">${esc(path.lengthShort)}</span>
+        <span class="path-summary">${esc(path.summary)}</span>
+      </a>`;
+  }
+
   function viewRoute(r) {
-    const route = r.route;
-    const R = ROUTES[route];
-    const nu = nextUp(route);
-    const all = routeSteps(route);
-    const guide = route === "agents"
+    const path = ROUTES[r.route];
+    const next = nextUp(r.route);
+    const weekend = next && alongsideOf(next.stage);
+    const list = routeSteps(r.route);
+    const done = countDone(list);
+    const projects = list.filter((x) => x.kind === "project").length;
+    const start = next ? stageHref(next.stage, next.step) : "#/skills";
+    const action = !next ? "Review skills" : `${done ? "Resume" : "Start"} ${path.name}`;
+    const guide = r.route === "agents"
       ? fold("legend", "Study labels explained", legendHTML()) +
-        fold("optional", `More optional courses (${R.extras.length})`, `<ul class="items">${R.extras.map((it) => itemHTML(it)).join("")}</ul>`)
+        fold("optional", `More optional courses (${path.extras.length})`, `<ul class="items">${path.extras.map((it) => itemHTML(it)).join("")}</ul>`)
       : fold("timeline", "Month-by-month schedule", timelineHTML());
     return `
-      <div class="wrap-wide route-page">
-        ${routeSwitchHTML(route)}
-        <header class="route-head">
-          <div><p class="kicker">${icon("clock")}${esc(R.lengthShort)}</p>
-            <h1>${esc(R.name)}</h1>
-            <p>${esc(R.goal)}</p>
-            ${progress(countDone(all), all.length, "steps", R.name)}
+      <div class="wrap-wide route-page track-${r.route}">
+        <header class="atlas">
+          <div>
+            <h1 class="sr-only">Learning paths · ${esc(path.name)} selected</h1>
+            <nav class="path-options" aria-label="Learning paths">
+              ${ROUTE_IDS.map((id) => pathOption(id, r.route)).join("")}
+            </nav>
+            <div class="actions">
+              <a class="btn" href="${start}">${action}${icon("arrow")}</a>
+              <button class="compare" data-compare aria-haspopup="dialog" type="button">${icon("compare")}<span>Compare<span class="compare-label"> paths</span></span></button>
+            </div>
           </div>
-          <img src="assets/${route}.svg" alt="" width="1080" height="410">
+          ${trailHTML()}
         </header>
-        <div class="route-layout">
-          <aside class="next-column">${upNextHTML(route, nu)}<p class="pace">${esc(R.pace)}</p></aside>
-          <div class="path-column">
-            <h2>Learning stages</h2>
-            <ol class="stage-list">${R.stages.map((s) => stageRowHTML(s, nu)).join("")}</ol>
-            ${guide}
+        <section class="syllabus">
+          <div class="syllabus-heading">
+            <div>
+              <h2>${esc(path.name)} syllabus</h2>
+              <p class="syllabus-size">${list.length - projects} lessons · ${projects} projects</p>
+            </div>
+            ${progress(done, list.length, "steps", path.name)}
           </div>
-        </div>
+          ${weekend ? `<p class="weekend"><strong>${alongsideLabel(weekend.stage)}</strong> · <a href="${stageHref(weekend.stage, weekend.step)}">${esc(weekend.step.title)}</a> <button type="button" data-mark="${weekend.step.id}" class="btn-quiet">Mark as done</button></p>` : ""}
+          <ol class="chapters">${path.stages.map((s) => syllabusStage(s, next, weekend)).join("")}</ol>
+        </section>
+        <div class="guide">${guide}<p class="pace">${esc(path.pace)}</p></div>
       </div>`;
   }
 
@@ -562,7 +611,7 @@
         <li><p><strong>${esc(e.topic)}</strong></p><p class="muted">${esc(e.why)}</p>
           <p>${e.entryHtml}</p><p>${e.deeperHtml}</p></li>`).join("")}</ul>`) : "";
     return `
-      <div class="wrap-wide study">
+      <div class="wrap-wide study track-${r.route}">
         <nav class="outline" aria-label="Stages">
           <a class="back" href="#/route/${r.route}">${icon("arrow")}${esc(R.name)}</a>
           ${stages}
@@ -595,11 +644,13 @@
       const withProjects = R.stages.filter((s) => s.project);
       const ps = withProjects.filter((s) => !s.optional).map((s) => s.project);
       return `
-        <section class="route-${route}">
-          <h2>${esc(R.name)}</h2>
-          ${progress(countDone(ps), ps.length, "core projects", R.name)}
+        <section class="projects route-${route}">
+          <div class="syllabus-heading">
+            <h2>${esc(R.name)}</h2>
+            ${progress(countDone(ps), ps.length, "core projects", R.name)}
+          </div>
           <div class="project-list">${withProjects.map((s) => projectHTML(s.project, {
-            where: `<a href="${stageHref(s, s.project)}">${esc(stageName(s))}</a>${s.optional ? " (optional)" : ""}`
+            where: `<a href="${stageHref(s, s.project)}">${esc(s.label)} · ${esc(s.when)}</a>`
           })).join("")}</div>
         </section>`;
     };
@@ -607,7 +658,6 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Projects</h1>
-          <p class="lede">Check off a build here to update its stage.</p>
         </header>
         <div class="filters" role="group" aria-label="Filter projects">
           ${["all", ...ROUTE_IDS].map((id) => `<button class="chip" data-project="${id}" aria-pressed="${id === projectFilter}">${id === "all" ? "All paths" : esc(ROUTES[id].name)}</button>`).join("")}
@@ -627,67 +677,71 @@
     const toc = [["c-model", "How an LLM works"], ["c-harness", "Model + harness"], ["c-anatomy", "Anatomy of an agent"], ["c-code", "The loop in code"], ["c-lives", "Where things live"], ["c-history", "How we got here"], ["c-lasts", "What lasts"]];
     const riskClass = (r) => (/high/i.test(r) ? "risk-high" : /medium/i.test(r) ? "risk-mid" : "risk-low");
     return `
-      <div class="wrap">
+      <div class="wrap-wide reading">
         <header class="page-head">
           <h1>Concepts</h1>
-          <p class="lede">Explore how a model, its tools and the surrounding software work together.</p>
-          <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/concepts" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
+          <p class="lede">How language models use context, tools and memory.</p>
         </header>
+        <nav aria-label="Contents">
+          <strong>On this page</strong>
+          <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/concepts" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
+        </nav>
+        <article>
+          <h2 id="c-model">How an LLM works</h2>
+          <p class="core">${esc(I.core)}</p>
+          <ul class="leads">${I.consequences.map((c) => `<li><strong>${esc(c[0])}</strong> ${esc(c[1])}</li>`).join("")}</ul>
 
-        <h2 id="c-model">How an LLM works</h2>
-        <p class="core">${esc(I.core)}</p>
-        <ul class="leads">${I.consequences.map((c) => `<li><strong>${esc(c[0])}</strong> ${esc(c[1])}</li>`).join("")}</ul>
+          <h2 id="c-harness">Agent = model + harness</h2>
+          <p>The harness runs the agent. In Andrej Karpathy’s operating system analogy, each part has a familiar counterpart.</p>
+          <dl class="pairs">${I.llmOs.map((p) => `<dt>${esc(p[0])}</dt><dd>is ${esc(p[1])}</dd>`).join("")}</dl>
 
-        <h2 id="c-harness">Agent = model + harness</h2>
-        <p>The harness runs the agent. In Andrej Karpathy’s operating system analogy, each part has a familiar counterpart.</p>
-        <dl class="pairs">${I.llmOs.map((p) => `<dt>${esc(p[0])}</dt><dd>is ${esc(p[1])}</dd>`).join("")}</dl>
-
-        <h2 id="c-anatomy">Anatomy of an agent</h2>
-        <p>Select a part to see what it does. The loop runs from State to Observation and back, once per step.</p>
-        <div class="anatomy">
-          <div>
-            <div class="flow-wrap" id="flow">
-              <div class="loop-rail" id="loop-rail" aria-hidden="true"><span class="loop-label">repeat</span></div>
-              <ol class="flow">${I.anatomy.map((n) => `<li>${nodeBtn(n)}</li>`).join("")}</ol>
+          <h2 id="c-anatomy">Anatomy of an agent</h2>
+          <p>Select a part to see what it does. The loop runs from State to Observation and back, once per step.</p>
+          <div class="anatomy">
+            <div>
+              <div class="flow-wrap" id="flow">
+                <div class="loop-rail" id="loop-rail" aria-hidden="true"><span class="loop-label">repeat</span></div>
+                <ol class="flow">${I.anatomy.map((n) => `<li>${nodeBtn(n)}</li>`).join("")}</ol>
+              </div>
+              <p class="around-label">Around the loop</p>
+              <div class="around">${I.around.map(nodeBtn).join("")}</div>
             </div>
-            <p class="around-label">Around the loop</p>
-            <div class="around">${I.around.map(nodeBtn).join("")}</div>
+            <div class="detail" id="detail" aria-live="polite"></div>
           </div>
-          <div class="detail" id="detail" aria-live="polite"></div>
-        </div>
-        ${fold("walk", `Watch it work: “${esc(G.plan.walkTitle)}”`,
-          `<p class="muted">${G.plan.walkKeyHtml}</p><ol class="steps walk">${G.plan.walk.map((h) => `<li>${h}</li>`).join("")}</ol><p>${G.plan.walkLessonHtml}</p>`)}
+          ${fold("walk", `Watch it work: “${esc(G.plan.walkTitle)}”`,
+            `<p class="muted">${G.plan.walkKeyHtml}</p><ol class="steps walk">${G.plan.walk.map((h) => `<li>${h}</li>`).join("")}</ol><p>${G.plan.walkLessonHtml}</p>`)}
 
-        <h2 id="c-code">The whole loop in code</h2>
-        <p>This pseudocode shows where to check permissions, stop a run and recover from errors.</p>
-        <pre class="code" tabindex="0"><code>${esc(I.loopCode)}</code></pre>
-        <dl class="pairs">${I.loopMap.map((p) => `<dt><code>${esc(p[0])}</code></dt><dd>${esc(p[1])}</dd>`).join("")}</dl>
+          <h2 id="c-code">The whole loop in code</h2>
+          <p>This pseudocode shows where to check permissions, stop a run and recover from errors.</p>
+          <pre class="code" tabindex="0"><code>${esc(I.loopCode)}</code></pre>
+          <dl class="pairs">${I.loopMap.map((p) => `<dt><code>${esc(p[0])}</code></dt><dd>${esc(p[1])}</dd>`).join("")}</dl>
 
-        <h2 id="c-lives">Where does it actually live?</h2>
-        <dl class="lives">${I.lives.map((p) => `<div><dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd></div>`).join("")}</dl>
+          <h2 id="c-lives">Where state lives</h2>
+          <dl class="lives">${I.lives.map((p) => `<div><dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd></div>`).join("")}</dl>
 
-        <h2 id="c-history">How we got here</h2>
-        <p>Explore the trade-offs behind each design.</p>
-        ${fold("evolution", "Show the 16 steps from rules to agents",
-          `<ol class="evo">${I.evolution.map((e) => `<li><strong>${esc(e[0])}</strong><span>${esc(e[1])}</span><span class="then">New problem: ${esc(e[2])}</span></li>`).join("")}</ol>
-           <p class="small muted">Many systems mix fixed workflows with model-directed decisions.</p>`)}
+          <h2 id="c-history">How we got here</h2>
+          <p>Explore the trade-offs behind each design.</p>
+          ${fold("evolution", "From rules to agents",
+            `<ol class="evo">${I.evolution.map((e) => `<li><strong>${esc(e[0])}</strong><span>${esc(e[1])}</span><span class="then">New problem: ${esc(e[2])}</span></li>`).join("")}</ol>
+             <p class="small muted">Many systems mix fixed workflows with model-directed decisions.</p>`)}
 
-        <h2 id="c-lasts">What lasts, and what changes</h2>
-        <p>Frameworks and products change quickly; the concepts underneath them mostly don't. Spend most of your time on what lasts.</p>
-        <div class="table-wrap" tabindex="0">
-          <table class="risk">
-            <thead><tr><th scope="col">Skill or technology</th><th scope="col">Risk of going out of date</th><th scope="col">Recommendation</th></tr></thead>
-            <tbody>${A.future.map((f) => `<tr><td>${esc(f.skill)}</td><td><span class="risk-tag ${riskClass(f.risk)}">${esc(f.risk)}</span></td><td>${f.recHtml}</td></tr>`).join("")}</tbody>
-          </table>
-        </div>
-        <p class="small muted">${A.futureNoteHtml}</p>
-        <h3>How to assess a new tool</h3>
-        <div class="hype">
-          <div><h4>Keep practising</h4><ul>${P.toolkit.hype.durable.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          <div><h4>Test on your task</h4><ul>${P.toolkit.hype.overhyped.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          <div><h4>Question the evidence</h4><ul>${P.toolkit.hype.noise.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-        </div>
-        <p class="note">${esc(P.toolkit.hypeNote)}</p>
+          <h2 id="c-lasts">What lasts, and what changes</h2>
+          <p>Use this table to decide which skills deserve repeated practice.</p>
+          <div class="table-wrap" tabindex="0">
+            <table class="risk">
+              <thead><tr><th scope="col">Skill or technology</th><th scope="col">Risk of going out of date</th><th scope="col">Recommendation</th></tr></thead>
+              <tbody>${A.future.map((f) => `<tr><td>${esc(f.skill)}</td><td><span class="risk-tag ${riskClass(f.risk)}">${esc(f.risk)}</span></td><td>${f.recHtml}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <p class="small muted">${A.futureNoteHtml}</p>
+          <h3>How to assess a new tool</h3>
+          <div class="hype">
+            <div><h4>Keep practising</h4><ul>${P.toolkit.hype.durable.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+            <div><h4>Test on your task</h4><ul>${P.toolkit.hype.overhyped.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+            <div><h4>Question the evidence</h4><ul>${P.toolkit.hype.noise.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          </div>
+          <p class="note">${esc(P.toolkit.hypeNote)}</p>
+        </article>
       </div>`;
   }
 
@@ -721,7 +775,7 @@
   // =====================================================================
   // Library
   // =====================================================================
-  const LIB_KINDS = [["all", "All"], ["agents", "16 weeks"], ["foundations", "15 months"], ["more", "Further reading"], ["optional", "Optional"], ["papers", "Papers"], ["current", "Stay current"]];
+  const LIB_KINDS = [["all", "All"], ["agents", "Agent Engineering"], ["foundations", "First Principles"], ["more", "Further reading"], ["optional", "Optional"], ["papers", "Papers"], ["current", "Stay current"]];
   const LIB_GROUPS = M.milestones.map((m) => [m.id, m.name]).concat([
     ["electives", "Expert and research electives"], ["optional", "Optional and catalog courses"], ["catalogs", "Official course catalogs"],
     ["shelf", "Core references"], ["papers", "Papers, in reading order"], ["current", "Staying current"]
@@ -787,11 +841,10 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Library</h1>
-          <p class="lede">Search both paths by topic, resource or author.</p>
         </header>
         <div class="lib-tools">
           <label class="lib-search"><span class="sr-only">Search the library</span>
-            <input type="search" id="lib-q" value="${esc(lib.q)}" placeholder="Search for RAG, Karpathy, MCP…" autocomplete="off">
+            <input type="search" id="lib-q" value="${esc(lib.q)}" placeholder="Search by title, topic or author" autocomplete="off">
           </label>
           <div class="filters" role="group" aria-label="Show">
             ${LIB_KINDS.map((k) => `<button type="button" class="chip" data-kind="${k[0]}" aria-pressed="${lib.kind === k[0]}">${k[1]}</button>`).join("")}
@@ -828,23 +881,22 @@
 
   function viewSkills() {
     const all = R_checklist();
-    const levelRows = LEVELS.map(([key, label]) => {
-      const items = all.filter((i) => i[1] === key);
+    const levelRows = [["ALL", "All"], ...LEVELS].map(([key, label]) => {
+      const items = key === "ALL" ? all : all.filter((i) => i[1] === key);
       const d = items.filter((i) => state.done[`ck-${i[0]}`]).length;
       const pct = items.length ? Math.round((d / items.length) * 100) : 0;
-      return `<li><span>${label}</span><span class="bar" role="img" aria-label="${label}: ${d} of ${items.length}"><span style="width:${pct}%"></span></span><span class="num">${d} of ${items.length}</span></li>`;
+      return `<button type="button" data-filter="${key}" aria-pressed="${ckFilter === key}">
+        <span>${label}</span><span class="num">${d} / ${items.length}</span>
+        <span class="bar"><span style="width:${pct}%"></span></span>
+      </button>`;
     }).join("");
     return `
       <div class="wrap">
         <header class="page-head">
           <h1>Skills checklist</h1>
-          <p class="lede">Check off skills you can demonstrate or explain without notes. Start with the Must filter.</p>
+          <p class="lede">Tick what you can explain or demonstrate without notes.</p>
         </header>
-        <ul class="levels">${levelRows}</ul>
-        <div class="filters" role="group" aria-label="Show items by level">
-          <button type="button" class="chip" data-filter="ALL" aria-pressed="${ckFilter === "ALL"}">All</button>
-          ${LEVELS.map((l) => `<button type="button" class="chip" data-filter="${l[0]}" aria-pressed="${ckFilter === l[0]}">${l[1]}</button>`).join("")}
-        </div>
+        <div class="levels" role="group" aria-label="Filter skills by level">${levelRows}</div>
         ${P.checklist.map((g) => {
           const items = g.items.filter((it) => ckFilter === "ALL" || it[1] === ckFilter);
           if (!items.length) return "";
@@ -853,11 +905,11 @@
               <h2>${esc(g.group)}</h2>
               <ul class="ck-list">${items.map((it) => {
                 const id = `ck-${it[0]}`, done = !!state.done[id];
-                return `<li class="ck${done ? " is-done" : ""}"><input type="checkbox" id="${id}" data-id="${id}"${done ? " checked" : ""}><label for="${id}">${esc(it[2])}<span class="tag lvl-${it[1]}">${LEVELS.find((l) => l[0] === it[1])[1]}</span></label></li>`;
+                return `<li class="ck${done ? " is-done" : ""}"><input type="checkbox" id="${id}" data-id="${id}"${done ? " checked" : ""}><label for="${id}">${esc(it[2])}${ckFilter === "ALL" ? `<span class="tag">${LEVELS.find((l) => l[0] === it[1])[1]}</span>` : ""}</label></li>`;
               }).join("")}</ul>
             </div>`;
         }).join("")}
-        ${fold("topics", "Topic map: what to learn, and how deep",
+        ${fold("topics", "Topic map by depth",
           `<p class="muted small">Depth: Must, Should, Advanced or Expert. Type: F is foundations every AI engineer should understand, A is specific to LLM apps and agents, R is research level and can wait.</p>
            <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Topic</th><th scope="col">Depth</th><th scope="col">Type</th></tr></thead>
            <tbody>${G.plan.topicMap.map((t) => `<tr><td>${t.topicHtml}</td><td>${esc(t.depth)}</td><td>${esc(t.type)}</td></tr>`).join("")}</tbody></table></div>
@@ -873,39 +925,43 @@
     const T = P.toolkit;
     const toc = [["tk-study", "How to study"], ["tk-strategy", "Long-term strategy"], ["tk-prompts", "Ask AI to teach you"], ["tk-papers", "Reading a paper"], ["tk-xray", "Architecture X-ray"]];
     return `
-      <div class="wrap">
+      <div class="wrap-wide reading">
         <header class="page-head">
           <h1>Toolkit</h1>
-          <p class="lede">Study habits, prompts and questions for reviewing an agent design.</p>
-          <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/toolkit" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
+          <p class="lede">Study routines, teaching prompts and design reviews.</p>
         </header>
+        <nav aria-label="Contents">
+          <strong>On this page</strong>
+          <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/toolkit" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
+        </nav>
+        <article>
+          <h2 id="tk-study">How to study</h2>
+          <ul class="leads">${T.habits.map((h) => `<li><strong>${esc(h[0])}</strong> ${esc(h[1])}</li>`).join("")}</ul>
 
-        <h2 id="tk-study">How to study</h2>
-        <ul class="leads">${T.habits.map((h) => `<li><strong>${esc(h[0])}</strong> ${esc(h[1])}</li>`).join("")}</ul>
+          <h2 id="tk-strategy">Long-term learning strategy</h2>
+          <div class="table-wrap" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">When</th><th scope="col">Activity</th><th scope="col">Rule</th></tr></thead>
+              <tbody>${G.agents.strategy.map((s) => `<tr><td>${esc(s.cadence)}</td><td>${esc(s.activity)}</td><td>${esc(s.rule)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <p class="note">${G.agents.goldenRuleHtml}</p>
 
-        <h2 id="tk-strategy">Long-term learning strategy</h2>
-        <div class="table-wrap" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">When</th><th scope="col">Activity</th><th scope="col">Rule</th></tr></thead>
-            <tbody>${G.agents.strategy.map((s) => `<tr><td>${esc(s.cadence)}</td><td>${esc(s.activity)}</td><td>${esc(s.rule)}</td></tr>`).join("")}</tbody>
-          </table>
-        </div>
-        <p class="note">${G.agents.goldenRuleHtml}</p>
+          <h2 id="tk-prompts">Ask AI to teach you</h2>
+          <p>Copy a prompt and adapt it to the topic you’re studying.</p>
+          <ul class="prompts">${T.prompts.map((p) => `<li><q>${esc(p)}</q><button type="button" class="copy" data-copy="${esc(p)}">Copy</button></li>`).join("")}</ul>
+          <p class="note">${esc(T.promptsNote)}</p>
 
-        <h2 id="tk-prompts">Ask AI to teach you</h2>
-        <p>Copy a prompt and adapt it to the topic you’re studying.</p>
-        <ul class="prompts">${T.prompts.map((p) => `<li><q>${esc(p)}</q><button type="button" class="copy" data-copy="${esc(p)}">Copy</button></li>`).join("")}</ul>
-        <p class="note">${esc(T.promptsNote)}</p>
+          <h2 id="tk-papers">Reading a paper without getting lost</h2>
+          <ol class="steps">${T.paperSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+          <p>Record your answers in your reading log.</p>
+          <ul class="ideas">${T.paperQuestions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+          <p class="small">The papers themselves, in reading order, are in the <a href="#/library">Library</a>.</p>
 
-        <h2 id="tk-papers">Reading a paper without getting lost</h2>
-        <ol class="steps">${T.paperSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-        <p>Then answer five questions in your log:</p>
-        <ul class="ideas">${T.paperQuestions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
-        <p class="small">The papers themselves, in reading order, are in the <a href="#/library">Library</a>.</p>
-
-        <h2 id="tk-xray">Architecture X-ray</h2>
-        <p>Ask these of any agent design, including one an AI coding agent generated for you.</p>
-        <ol class="xray">${T.xray.map((x) => `<li><strong>${esc(x[0])}:</strong> ${esc(x[1])}</li>`).join("")}</ol>
+          <h2 id="tk-xray">Architecture X-ray</h2>
+          <p>Use these questions to review an agent design.</p>
+          <ol class="xray">${T.xray.map((x) => `<li><strong>${esc(x[0])}:</strong> ${esc(x[1])}</li>`).join("")}</ol>
+        </article>
       </div>`;
   }
 
@@ -941,7 +997,7 @@
   // =====================================================================
   const LEGACY = { "#path": "#/route/foundations", "#ideas": "#/concepts", "#checklist": "#/skills", "#toolkit": "#/toolkit" };
   const VIEWS = { home: viewHome, route: viewRoute, stage: viewStage, projects: viewProjects, concepts: viewConcepts, library: viewLibrary, skills: viewSkills, toolkit: viewToolkit };
-  const NAV_OF = { home: "home", route: "route", stage: "route", projects: "projects", concepts: "concepts", library: "library", skills: "skills", toolkit: "toolkit" };
+  const NAV_OF = { home: "route", route: "route", stage: "route", projects: "projects", concepts: "concepts", library: "library", skills: "skills", toolkit: "toolkit" };
 
   function parseHash() {
     let h = location.hash;
@@ -983,12 +1039,13 @@
     const key = JSON.stringify(r);
     const changed = current !== key;
     current = key;
-    if (r.route && prefs.route !== r.route) { prefs.route = r.route; store(PREFS_KEY, prefs); }
+    if (r.route && prefs.route !== r.route) { prefs.route = r.route; savePrefs(); }
 
     const main = $("#main");
     main.className = r.route ? `route-${r.route}` : "";
     main.innerHTML = VIEWS[r.view](r);
 
+    if (r.view === "home" || r.view === "route") placeStops();
     if (r.view === "concepts") { selectNode(selectedNode); placeRail(); }
     if (r.view === "library") renderLibraryResults();
 
@@ -999,7 +1056,10 @@
     $('[data-nav="route"]').setAttribute("href", `#/route/${defaultRoute()}`);
     document.title = titleFor(r);
 
-    if (changed) hideToast();
+    if (changed) {
+      hideToast();
+      if ($("#path-dialog").open) $("#path-dialog").close();
+    }
     if (changed && !o.initial && !o.keep) {
       window.scrollTo(0, 0);
       const h1 = $("h1", main);
@@ -1019,15 +1079,20 @@
   function rerender() {
     const y = window.scrollY;
     const active = document.activeElement;
-    const focusId = active && active.dataset ? active.dataset.id : null;
+    const focusId = active?.dataset.id;
     const outlineScroll = $(".outline")?.scrollTop;
-    const wasInUpNext = active && active.closest && active.closest(".upnext");
+    const wasWeekend = active?.matches("[data-mark]");
+    const oldChapter = $(".chapter.is-current details")?.dataset.fold;
     const open = new Map($$("details[data-fold]").map((d) => [d.dataset.fold, d.open]));
     render({ keep: true });
-    $$("details[data-fold]").forEach((d) => { if (open.has(d.dataset.fold)) d.open = open.get(d.dataset.fold); });
+    $$("details[data-fold]").forEach((d) => {
+      const key = d.dataset.fold;
+      if (key !== oldChapter && d.closest(".chapter.is-current")) return;
+      if (open.has(key)) d.open = open.get(key);
+    });
     if (outlineScroll) $(".outline").scrollTop = outlineScroll;
     window.scrollTo(0, y);
-    if (wasInUpNext) { const b = $(".upnext .btn, .upnext button, .upnext a"); if (b) b.focus({ preventScroll: true }); }
+    if (wasWeekend) ($("[data-mark]") || $(".chapter.is-current summary"))?.focus({ preventScroll: true });
     else if (focusId) { const el = $(`[data-id="${focusId}"]`); if (el) el.focus({ preventScroll: true }); }
   }
 
@@ -1039,6 +1104,11 @@
   }
 
   function wireHeader() {
+    const paths = $("#path-dialog");
+    paths.onclick = (e) => {
+      if (e.target === paths || e.target.closest("a")) paths.close();
+    };
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) $("#search-btn kbd").dataset.shortcut = "⌘ K";
     const menu = $("#menu-btn");
     const closeMenu = () => menu.setAttribute("aria-expanded", "false");
     menu.onclick = () => {
@@ -1062,7 +1132,7 @@
     theme.onclick = () => {
       prefs.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       syncTheme();
-      store(PREFS_KEY, prefs);
+      savePrefs();
     };
 
     const dialog = $("#search-dialog"), query = $("#quick-search"), results = $("#quick-results");
@@ -1112,7 +1182,7 @@
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        if (!dialog.open) openSearch();
+        if (!$("dialog[open]")) openSearch();
       }
       if (!dialog.open) return;
       if (e.key === "Enter" && e.target === query) { e.preventDefault(); $("a", results).click(); }
@@ -1129,6 +1199,7 @@
     document.fonts.ready.then(placeRail);
     const main = $("#main");
     main.addEventListener("click", (e) => {
+      if (e.target.closest("[data-compare]")) { choosePath(); return; }
       const project = e.target.closest("[data-project]");
       if (project) {
         projectFilter = project.dataset.project;
@@ -1167,14 +1238,8 @@
     main.addEventListener("change", (e) => {
       const cb = e.target.closest("input[type=checkbox][data-id]");
       if (!cb) return;
-      const r = parseHash();
-      const s = r.view === "stage" && stageById(r.route, r.stage);
-      const list = s && (s.optional ? allSteps(s) : steps(s));
       setDone(cb.dataset.id, cb.checked);
       rerender();
-      if (cb.checked && list && list.some((x) => x.id === cb.dataset.id) && countDone(list) === list.length) {
-        toast(nextUp(r.route) ? "Stage complete!" : "Path complete! Review your projects and skills.");
-      }
     });
     main.addEventListener("input", (e) => {
       if (e.target.id === "lib-q") { lib.q = e.target.value; renderLibraryResults(); }
@@ -1203,15 +1268,17 @@
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
       if (!file) return;
+      const owner = state.accountId;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
           if (!data || !data.done || typeof data.done !== "object" || Array.isArray(data.done)) throw new Error("no progress");
-          if (!confirm("Replace your current progress with this backup?")) return;
-          state.done = {};
-          Object.keys(data.done).forEach((k) => { if (data.done[k] === true) state.done[k] = true; });
-          save(); rerender();
+          if (owner !== state.accountId) { toast("Account changed. Choose the file again."); return; }
+          const target = owner ? "your account on all devices" : "this browser";
+          if (!confirm(`Replace progress in ${target} with this backup?`)) return;
+          state.replace(data.done);
+          rerender();
           toast(`Progress imported: ${Object.keys(state.done).length} ticks.`);
         } catch (err) {
           toast("That file isn't a progress export from this page. Choose the ai-roadmap-progress.json file you exported.");
@@ -1221,9 +1288,10 @@
     });
 
     $("#reset-btn").addEventListener("click", () => {
-      if (!confirm("Clear every tick on both routes, the projects and the checklist? Export your progress first if you might want it back.")) return;
-      state.done = {};
-      save(); rerender();
+      const target = state.accountId ? "your account on all devices" : "this browser";
+      if (!confirm(`Clear all path, project and skill checkmarks in ${target}? Export a backup first if you might need it.`)) return;
+      state.replace({});
+      rerender();
       toast("Progress reset.");
     });
 
@@ -1232,6 +1300,6 @@
   }
 
   wire();
-  updateStorageNote();
   render({ initial: true });
+  state.start();
 })();

@@ -15,11 +15,19 @@ The roadmap is free. Some labs, books, model calls and GPU sessions cost money. 
 
 ## How to use it
 
-1. Choose **Start path** or expand **Compare paths** to see both schedules.
-2. Follow **Up next**. Check off each lesson or project as you finish. Optional work stays separate from path progress.
-3. Use **Continue learning** to return to your next step. Search with **Ctrl K** or **⌘ K** to jump to a stage, lesson or project.
+1. Both paths appear on the map. Select either summary to open its syllabus, or use **Compare paths** to see both schedules.
+2. Start the selected path or jump to a stage on either trail. Expand a syllabus row to check off lessons and projects. Optional work stays separate from path progress.
+3. Use **Resume** to return to your next step. Search with **Ctrl K** or **⌘ K** to jump to a stage, lesson or project.
 
-Progress stays in your browser. Use **Export progress** and **Import progress** in the footer to move it across devices or between a local copy and the published site. Existing checkmarks for retained lessons carry over. The percentage can change when the core lessons change.
+### Save progress
+
+You can study as a guest. Your checkmarks stay in this browser. Use **Export progress** and **Import progress** in the footer to move a backup.
+
+On sites with syncing enabled, choose **Sign in → Sign in with GitHub**. After signing in, you can copy existing guest checkmarks to your account. The original guest copy stays on the device. Your account saves both paths, projects, optional work and skills. Theme and path preferences stay local.
+
+Open **Account** for sync status, **Sync now** or **Sign out**. After a failed save, keep the browser data intact and retry when online. Importing a backup or resetting progress while signed in replaces account progress across devices.
+
+If the header shows **Progress** instead of **Sign in**, this copy uses local storage only. Site owners can [enable GitHub sign-in](supabase/README.md).
 
 ## Curriculum review
 
@@ -31,8 +39,7 @@ The review checked course availability against [Claude Academy](https://academy.
 
 | Page | What it's for |
 | --- | --- |
-| Home | Choose, compare or resume a path |
-| Roadmap | Your route's stages, with what to do next |
+| Roadmap | Switch paths, compare schedules, open a stage or resume the next lesson |
 | Projects | Every project from both routes |
 | Concepts | The mental models every stage builds on, including an interactive anatomy of an agent |
 | Library | Every resource in one searchable list, plus papers and ways to stay current |
@@ -59,7 +66,9 @@ Then open `index.html` in any modern browser. Run the build again after you edit
 | `content/` | Every piece of text and every link, as YAML. Edit these |
 | `scripts/build.py` | Checks `content/` and builds `site-data.js` |
 | `scripts/check_links.py` | Checks the links in `content/` |
-| `index.html`, `app.js`, `styles.css` | The site |
+| `index.html`, `app.js`, `styles.css`, `tokens.css` | The site |
+| `progress.js`, `supabase/` | Browser storage, optional GitHub sign-in and database setup |
+| `design.md` | Layout, typography and color conventions |
 | `assets/` | Local illustrations, fonts and font licenses |
 
 ## A note on links
@@ -68,4 +77,4 @@ Course catalogs change. The footer shows the curriculum review date. A weekly jo
 
 ## License
 
-The code is under the [MIT License](LICENSE). The roadmap content in `content/` is under [CC BY-SA 4.0](LICENSE-CONTENT). Linked courses, videos, articles and papers belong to their authors. The bundled DM Sans and Plus Jakarta Sans fonts use the SIL Open Font License, included in `assets/`.
+The code is under the [MIT License](LICENSE). The roadmap content in `content/` is under [CC BY-SA 4.0](LICENSE-CONTENT). Linked courses, videos, articles and papers belong to their authors. The interface uses Newsreader and IBM Plex Sans. Font licenses are included in `assets/`.

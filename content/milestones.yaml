@@ -16,16 +16,16 @@ milestones:
     text: Answers grounded in your documents
   - id: agents
     name: Agents
-    text: The loop, tools, state, context, MCP
+    text: Tools, state and context
   - id: multi
-    name: Orchestration and multi-agent
+    name: Orchestration and delegation
     text: Graphs, checkpoints, delegation
   - id: prod
     name: Production
     text: Evals, tracing, security, cost
   - id: tune
     name: Fine-tuning and serving
-    text: When and how to leave the API
+    text: Adapt and serve a small model
   - id: prove
-    name: Prove it
+    name: Portfolio
     text: Portfolio projects and a capstone

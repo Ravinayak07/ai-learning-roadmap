@@ -1,61 +1,74 @@
-# 16-week route, Phase 5: Evaluation and production
+# Agent Engineering · Evaluation and production
 # Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
 
 id: r5
 phase: 5
-marker: "5"
+marker: '5'
 label: Phase 5
 title: Evaluation and production
-when: Weeks 14–15
+when: Weeks 14–16
 milestone: prod
-intro: "Prove your agents work: evaluation datasets, traces, LLM-as-judge, latency and cost monitoring, and optimising with evidence."
+intro: Decide whether an updated agent is ready to ship and practise rolling back a bad change.
 courses:
-  - num: "32"
+  - num: '32'
     title: Evaluate AI Applications
     provider: OpenAI
     url: https://academy.openai.com/public/courses/evaluate-ai-applications-pxds7
-    topics: Representative eval datasets, failure analysis, quality checks and regression prevention.
+    topics: Representative data, failure analysis and regression tests.
     when: Week 14
-    practice: Build a repeatable eval suite for the FinTech agent and RAG knowledge base.
-    recommendation: High-value developer course; evaluation remains essential across models.
-    action: Complete + learn deeply
-  - num: "33"
-    title: LangChain Academy + LangSmith Docs
+    practice: Expand your early test set with real failure patterns. Keep a separate set for the final comparison.
+    action: Complete
+  - num: '40'
+    title: Demystifying evals for AI agents
+    provider: Anthropic
+    url: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
+    when: Week 14
+    practice: Score final outcomes over repeated runs. Compare at least one success (pass@k) with success every time (pass^k).
+    action: Learn deeply
+    topics: Check model-based graders against human labels.
+  - num: '33'
+    title: Tracing with LangSmith
     links:
-      - text: LangChain Academy
-        url: https://academy.langchain.com/
-      - text: LangSmith Docs
-        url: https://docs.langchain.com/langsmith/observability
-    topics: Agent traces, failure investigations, evaluators, dataset experiments and quality iteration; choose the current observability/evals class.
-    when: Weeks 14–15
-    practice: "**Project 5 — Production Agent Evaluation Platform:** metrics, traces, regression tests and dashboards."
-    recommendation: "Catalog course names change: rely on current Academy plus official docs."
-    action: Learn deeply (selected course)
-  - num: "34"
-    title: Arize Phoenix + Ragas + OpenTelemetry
-    links:
-      - text: Arize Phoenix
-        url: https://arize.com/phoenix
-      - text: Ragas
-        url: https://docs.ragas.io/
-      - text: OpenTelemetry
-        url: https://opentelemetry.io/docs/
-    topics: LLM-as-judge, faithfulness, retrieval metrics, distributed traces, latency, token / cost monitoring.
-    when: Weeks 14–15
-    practice: Trace tool calls end-to-end; evaluate a fixed dataset before changing prompts / models.
-    recommendation: Pick one primary observability system; compare others briefly.
-    action: Learn deeply (one stack)
-  - num: "35"
+    - text: LangChain Academy
+      url: https://academy.langchain.com/
+    - text: LangSmith Docs
+      url: https://docs.langchain.com/langsmith/observability
+    topics: Use the observability guide. The Academy exercises are optional.
+    when: Week 15
+    practice: Use the observability guide to trace a failure. Redact sensitive fields and record model and prompt versions.
+    action: Learn deeply
+  - num: '35'
     title: Optimize AI Application Performance
     provider: OpenAI
     url: https://academy.openai.com/public/courses/optimize-ai-application-performance-1k50h
-    topics: Production quality vs latency, cost, throughput and reliability using performance evidence.
+    topics: Speed, throughput, cost and quality.
     when: Week 15
-    practice: Benchmark quality, latency and cost before / after optimization.
-    recommendation: Short, targeted production-engineering course.
+    practice: Measure time to first token, end-to-end latency and cost per successful task before and after one change.
     action: Complete
+  - num: '41'
+    title: Top 10 for Agentic Applications
+    provider: OWASP
+    url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+    when: Week 16
+    practice: Review permissions and sensitive data flows. Simulate a denied tool call, then rehearse a rollback with synthetic traffic.
+    action: Learn deeply
+    topics: Focus on tool misuse, identity and human approval.
+  - num: '34'
+    title: Open-source evaluation tools
+    links:
+    - text: Arize Phoenix
+      url: https://arize.com/phoenix
+    - text: Ragas
+      url: https://docs.ragas.io/
+    - text: OpenTelemetry
+      url: https://opentelemetry.io/docs/
+    topics: LLM-as-judge, faithfulness, retrieval metrics, distributed traces, latency, token / cost monitoring.
+    when: Week 15
+    practice: Try an open-source tracer if you need a different backend.
+    action: Learn briefly
+    optional: true
 project:
-  title: Project 5 — Production Evaluation & Observability
-  when: Weeks 14–15
-  credible: Evaluation datasets, traces, latency / cost, failure taxonomy, regression tests, dashboard and secure deployment.
-  checkpoint: Show a before / after comparison with evaluation evidence.
+  title: Release dashboard and rollback plan
+  when: Weeks 14–16
+  credible: Run a regression suite for the reporting agent. Deploy to a test environment with a cost limit and a known-good fallback.
+  checkpoint: Compare two versions on held-out tasks. Show a failed quality check blocking release and restore the previous version.

@@ -8,13 +8,12 @@ phase: Before Phase 1
 when: Before you start
 hours: about 2 hours
 milestone: orient
-why: Before any theory, get a feel for what an LLM is, how it's trained and where agents fit, so every later stage has somewhere to land.
-model: "An LLM is a stateless function: tokens in, a probability distribution over the next token out. Everything else is software that decides which tokens go in and what to do with the tokens that come out."
+why: See how a large language model (LLM) generates text and how an application turns its output into actions.
+model: A text model predicts the next token from the context it receives. An agent adds software that manages context and decides which actions to allow.
 ideas:
-  - The model remembers nothing between calls. Anything it seems to remember, code put back into its input.
-  - The model never executes anything. It writes text that asks for an action, and your code decides whether that action happens.
-  - Your instructions and the data it reads are all just tokens in one sequence. That's why prompt injection exists.
-  - "Agent = model + harness. Much of what feels smart in Claude Code or Codex is the harness: tool design, context management, permissions and loop control."
+  - Conversation history can live in your app or at the provider. It has to reach the model to influence a new answer.
+  - Tools may run in your application or on a provider’s servers. Check where permissions are enforced.
+  - Retrieved text can contain instructions. Treat it as untrusted input.
 steps:
   - id: A1
     title: Intro to Large Language Models
@@ -28,13 +27,14 @@ steps:
     url: https://www.youtube.com/watch?v=LPZh9BOjkQs
     type: Video
     time: 8 min
+    optional: true
   - id: A3
     title: A Visual Guide to LLM Agents
     by: Maarten Grootendorst
     url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
     type: Article
     time: 1 hr
-    note: Skim it now. You'll re-read it in Stage G.
+    note: Skim the diagrams for tools and memory.
 check:
   - You can explain why a chatbot seems to remember you when the model itself doesn't.
   - You can point at any agent and say which parts are the model and which are ordinary software.
@@ -64,7 +64,7 @@ big_picture:
           - Beginner
           - Free
           - 1 hr
-        why: About 60 diagrams covering memory, tools, planning, ReAct and multi-agent. A perfect preview of Phases 6–8.
+        why: About 60 diagrams covering memory, tools, planning, ReAct and multi-agent. Preview Stages G and H.
       - name: Andrej Karpathy — Software Is Changing (Again)
         url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
         meta:
@@ -72,5 +72,4 @@ big_picture:
           - Beginner
           - Free
           - 40 min
-        why: |-
-          "Software 3.0" and why partial autonomy with humans in the loop is the practical sweet spot.
+        why: "\"Software 3.0\" and why partial autonomy with humans in the loop is the practical sweet spot."

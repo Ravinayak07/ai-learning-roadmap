@@ -135,6 +135,8 @@ def check(value, spec, where):
           BOOL: isinstance(value, bool), URL: isinstance(value, str) and re.match(r"^https?://\S+$", value or "") is not None}[spec]
     if not ok:
         err(where, "expected %s, got %r" % (spec, value))
+    elif spec == MD and (value.count("[") != value.count("]") or value.count("**") % 2):
+        err(where, "unbalanced Markdown, check that links and bold text stay in one field")
     elif spec in (TEXT, MD) and not value.strip():
         err(where, "is empty")
 
@@ -142,22 +144,20 @@ def check(value, spec, where):
 LINK = {"text": TEXT, "url": URL}
 RESOURCE = {"name?": TEXT, "url?": URL, "title?": MD, "meta?": LIST(TEXT), "why?": MD}
 GROUPS = LIST({"group": TEXT, "note?": MD, "resources": LIST(RESOURCE)})
-ROUTE_CARD = {"name": TEXT, "length": TEXT, "length_short": TEXT, "start_label": TEXT, "best_for": TEXT, "summary": TEXT, "pace": TEXT,
-              "cross_text": TEXT}
+ROUTE_CARD = {"name": TEXT, "length_short": TEXT, "summary": TEXT, "pace": TEXT, "goal": TEXT}
 COURSE = {"num": TEXT, "title": TEXT, "provider?": TEXT, "url?": URL, "links?": LIST(LINK), "topics": TEXT, "when": TEXT,
-          "practice": MD, "recommendation": MD, "action": TEXT}
+          "practice": MD, "action": TEXT, "optional?": BOOL, "cost?": TEXT}
 
 SPECS = {
     "milestones": {"milestones": LIST({"id": TEXT, "name": TEXT, "text": TEXT})},
-    "agents-route": dict(ROUTE_CARD, **{"goal": MD, "important": MD, "last_reviewed": TEXT,
-                                        "legend": LIST({"action": TEXT, "what": MD, "counts_toward_16_weeks": MD}), "optional_intro": MD}),
+    "agents-route": dict(ROUTE_CARD, **{"last_reviewed": TEXT, "legend": LIST({"action": TEXT, "what": MD})}),
     "agents-stage": {"id": TEXT, "phase": INT, "marker": TEXT, "label": TEXT, "title": TEXT, "when": TEXT, "milestone": TEXT,
                      "optional?": BOOL, "intro": TEXT, "courses": LIST(COURSE),
                      "project?": {"title": TEXT, "when": TEXT, "credible": MD, "checkpoint": MD}},
     "agents-optional": {"courses": LIST(COURSE)},
-    "plan-route": dict(ROUTE_CARD, **{"goal": TEXT, "timeline_note": TEXT,
+    "plan-route": dict(ROUTE_CARD, **{"timeline_note": TEXT,
                                       "timeline": LIST({"month": TEXT, "weekdays": TEXT, "weekends": TEXT, "milestone": TEXT}),
-                                      "fast_track": MD, "caveat": MD}),
+                                      "fast_track": MD}),
     "plan-stage": {
         "id": TEXT, "title": TEXT, "phase": TEXT, "when": TEXT, "hours": TEXT, "milestone": TEXT, "why": TEXT, "model": TEXT,
         "ideas": LIST(TEXT),
@@ -165,7 +165,7 @@ SPECS = {
                        "cost?": TEXT, "note?": TEXT, "optional?": BOOL}),
         "tip?": {"text": TEXT, "label": TEXT, "url": URL}, "note?": TEXT, "project?": {"title": TEXT, "text": TEXT},
         "check": LIST(TEXT), "skip?": TEXT, "alongside?": LIST(TEXT),
-        "going_further?": LIST({"phase": INT, "name?": TEXT, "after_this_stage?": MD, "project_ideas?": LIST(MD),
+        "going_further?": LIST({"phase": INT, "name?": TEXT, "project_ideas?": LIST(MD),
                                 "misconceptions?": LIST(MD), "more_resources?": GROUPS}),
         "big_picture?": GROUPS,
         "math?": {"need": LIST(MD), "skip_until_expert": MD, "tip": MD, "resources": GROUPS},
@@ -192,7 +192,6 @@ SPECS = {
 }
 
 LEVELS = ["MUST", "SHOULD", "ADVANCED", "EXPERT", "ARCHITECT"]
-ACTIONS = ("Complete", "Learn", "Skip")
 
 
 def load(path, kind):
@@ -218,10 +217,8 @@ def check_resources(where, rs):
 
 
 def check_course(where, c):
-    if ("url" in c) == ("links" in c) and "url" in c:
+    if "url" in c and "links" in c:
         err(where, "give either url or links, not both")
-    if not c["action"].startswith(ACTIONS):
-        err(where, "action '%s' should start with Complete, Learn or Skip (see the legend in 16-week/route.yaml)" % c["action"])
 
 
 def stage_files(folder, pattern):
@@ -232,29 +229,21 @@ def stage_files(folder, pattern):
 # =====================================================================
 # Build
 # =====================================================================
-def camel_card(c, with_goal):
-    keys = [("name", "name"), ("length", "length"), ("length_short", "lengthShort"), ("start_label", "startLabel"), ("best_for", "bestFor"),
-            ("summary", "summary"), ("goal", "goal"), ("pace", "pace"), ("cross_text", "crossText")]
-    return {j: c[k] for k, j in keys if k in c and (with_goal or k != "goal")}
+def route_card(c):
+    return {"name": c["name"], "lengthShort": c["length_short"], "summary": c["summary"],
+            "goal": c["goal"], "pace": c["pace"]}
 
 
-def course_row(c, phase=None, special=False, listed_optional=False):
+def course_row(c, phase=None, special=False):
     if c.get("links"):
         links = c["links"]
     elif c.get("url"):
         links = [{"text": "%s — %s" % (c["provider"], c["title"]) if c.get("provider") else c["title"], "url": c["url"]}]
     else:
         links = []
-    if listed_optional:
-        timeline = c["when"]
-        when = timeline.split(" — ", 1)[1] if " — " in timeline else timeline
-        m = re.search(r"Phase (\d)", timeline)
-        phase, special = (int(m.group(1)) if m else 0), "optional specialization" in timeline
-    else:
-        timeline = when = c["when"]
     return {"num": c["num"], "title": c["title"], "provider": c.get("provider"), "links": links, "topics": c["topics"],
-            "timeline": timeline, "when": when, "phase": phase, "special": special, "practiceHtml": inline(c["practice"]),
-            "recHtml": inline(c["recommendation"]), "action": c["action"]}
+            "when": c["when"], "phase": phase, "special": special, "practiceHtml": inline(c["practice"]),
+            "action": c["action"], "optional": c.get("optional", False), "cost": c.get("cost")}
 
 
 def build():
@@ -288,6 +277,8 @@ def build():
             st["deliverable"] = len(deliverables)
             deliverables.append({"when": p["when"], "project": p["title"], "credibleHtml": inline(p["credible"]),
                                  "checkpointHtml": inline(p["checkpoint"])})
+        if not any(not c.get("optional") for c in s["courses"]):
+            err(rel, "expected at least one lesson outside the optional list")
         for i, c in enumerate(s["courses"]):
             where = "%s > courses[%d]" % (rel, i + 1)
             check_course(where, c)
@@ -304,7 +295,7 @@ def build():
         if c["num"] in nums:
             err(where, "num '%s' is already used in %s" % (c["num"], nums[c["num"]]))
         nums[c["num"]] = where
-        optional.append(course_row(c, listed_optional=True))
+        optional.append(course_row(c))
 
     # ---------- 15-month route ----------
     f_route = load(CONTENT / "15-month" / "route.yaml", "plan-route")
@@ -351,7 +342,7 @@ def build():
                 phase_short[str(g["phase"])] = g["name"]
             for j, grp in enumerate(g.get("more_resources") or []):
                 check_resources("%s > more_resources[%d] > resources" % (where, j + 1), grp["resources"])
-            phases[str(g["phase"])] = {"num": g["phase"], "afterHtml": inline(g.get("after_this_stage", "")),
+            phases[str(g["phase"])] = {"num": g["phase"],
                                        "misconceptions": [block(x) for x in g.get("misconceptions") or []],
                                        "resources": groups(g.get("more_resources")),
                                        "projects": [block(x) for x in g.get("project_ideas") or []]}
@@ -370,6 +361,11 @@ def build():
     skills = load(CONTENT / "skills.yaml", "skills")
     toolkit = load(CONTENT / "toolkit.yaml", "toolkit")
     library = load(CONTENT / "library.yaml", "library")
+    if a_route:
+        actions = {l["action"] for l in a_route["legend"]}
+        for c in core + optional:
+            if c["action"] not in actions:
+                err("Course " + c["num"], "action must match a label in the route legend")
     if skills:
         seen = {}
         for g in skills["checklist"]:
@@ -425,7 +421,7 @@ def build():
             "walkTitle": w["title"], "walkKeyHtml": inline(w["key"]), "walk": [block(x) for x in w["steps"]],
             "walkLessonHtml": inline(w["lesson"]),
             "topicMap": [{"topicHtml": inline(t["topic"]), "depth": t["depth"], "type": t["type"]} for t in K["topic_map"]],
-            "fastTrackHtml": inline(f_route["fast_track"]), "caveatHtml": inline(f_route["caveat"]),
+            "fastTrackHtml": inline(f_route["fast_track"]),
             "coreShelf": [{"html": block(x), "urls": urls(first_line(x)), "text": plain(first_line(x))} for x in L["core_shelf"]],
             "current": [resource(r) for r in L["staying_current"]],
             "electives": [{"topic": e["topic"], "why": e["why"], "entryHtml": inline(e["start_with"]), "deeperHtml": inline(e["deeper"]),
@@ -433,11 +429,9 @@ def build():
                            "text": plain(" ".join([e["topic"], e["why"], e["start_with"], e["deeper"]]))} for e in capstone["electives"]],
         },
         "agents": {
-            "goalHtml": inline(a_route["goal"]), "reviewed": a_route["last_reviewed"],
-            "importantHtml": inline(a_route["important"]),
-            "legend": [{"action": l["action"], "whatHtml": inline(l["what"]), "deadlineHtml": inline(l["counts_toward_16_weeks"])}
-                       for l in a_route["legend"]],
-            "core": core, "optionalIntroHtml": inline(a_route["optional_intro"]), "optional": optional, "deliverables": deliverables,
+            "reviewed": a_route["last_reviewed"],
+            "legend": [{"action": l["action"], "whatHtml": inline(l["what"])} for l in a_route["legend"]],
+            "core": core, "optional": optional, "deliverables": deliverables,
             "future": [{"skill": r["skill"], "risk": r["risk"], "recHtml": inline(r["recommendation"])} for r in C["what_lasts"]["rows"]],
             "futureNoteHtml": inline(C["what_lasts"]["note"]),
             "strategy": T["strategy"], "goldenRuleHtml": inline(T["golden_rule"]),
@@ -446,7 +440,7 @@ def build():
         },
     }
     meta = {
-        "routes": {"agents": camel_card(a_route, False), "foundations": camel_card(f_route, True)},
+        "routes": {"agents": route_card(a_route), "foundations": route_card(f_route)},
         "agentStages": agent_stages,
         "planMilestones": plan_ms, "planPhases": plan_phases, "phaseShort": phase_short,
         "milestones": milestones["milestones"],

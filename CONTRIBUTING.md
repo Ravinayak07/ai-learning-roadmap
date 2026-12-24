@@ -49,7 +49,7 @@ All text and links are YAML files in `content/`. `scripts/build.py` checks them 
 | Skills page | `content/skills.yaml` |
 | Toolkit page | `content/toolkit.yaml` |
 | Library: papers, core shelf, staying current, course catalogs | `content/library.yaml` |
-| Milestones on the Start page | `content/milestones.yaml` |
+| Milestones on the Home page | `content/milestones.yaml` |
 
 Every resource in a stage also appears in the Library automatically. Each file starts with a comment saying what it holds.
 
@@ -69,7 +69,7 @@ steps:
     time: 2.5 hrs
     cost: Free                # optional: include it whenever it isn't free
     note: One sentence on how to use it.   # optional
-    optional: true            # optional: shows an "Optional" label
+    optional: true            # optional: moves the step to Optional lessons
 ```
 
 For a resource in several parts, use `links` (a list of `text` and `url`) instead of `url`.
@@ -113,13 +113,14 @@ courses:
     topics: Retrieval pipeline construction, document grounding, evidence quality.
     when: Week 4
     practice: Prototype semantic retrieval over a small documentation corpus.
-    recommendation: Complete it, then add richer retrieval patterns.
-    action: Complete + learn deeply   # one of the actions in 16-week/route.yaml's legend
+    action: Complete          # use an exact label from 16-week/route.yaml's legend
+    optional: false           # true excludes this lesson from Up next and core progress
+    cost: Free                # include when access requires payment
 ```
 
 ### Formatting text
 
-These fields accept a little markdown, `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`: `practice`, `recommendation` and `project` text on the 16-week route; everything inside `going_further`, `big_picture` and `math` on the 15-month route; and the longer text in `route.yaml`, `capstone.yaml`, `library.yaml` and the walkthrough in `concepts.yaml`. Everything else, including `steps`, is plain text shown exactly as written.
+These fields accept a little markdown, `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`: `practice` and `project` description text on the 16-week route; everything inside `going_further`, `big_picture` and `math` on the 15-month route; and the longer text in `route.yaml`, `capstone.yaml`, `library.yaml` and the walkthrough in `concepts.yaml`. Everything else, including `steps`, is plain text shown exactly as written.
 
 YAML tips:
 
@@ -133,6 +134,10 @@ Learners' ticks are saved against ids: step ids such as `C3`, course numbers suc
 
 - A **different** resource gets a **new** id, even when it replaces an old one.
 - A fixed typo or a moved link for the **same** resource keeps its id.
+
+## Check the interface
+
+Open both paths at desktop and mobile widths. Check off a core lesson and an optional lesson. Only the core lesson should move the progress bar. Search for an optional lesson and confirm it opens inside its stage. Test the weekend link after Stage A. Use a disposable browser profile for import and reset tests.
 
 ## Try your change locally (optional)
 
@@ -156,4 +161,4 @@ Then open `index.html` in a browser.
 
 - **Every week**, a scheduled job checks every link and opens an issue listing broken ones.
 - **Every three months**, each stage owner re-reads their stage: are these still the best resources for a beginner?
-- **After re-reading the whole 16-week route**, update `last_reviewed` in `content/16-week/route.yaml`. It's the only place the date is written; the site's footer and route page read it from there.
+- **After reviewing both paths and shared pages**, update `last_reviewed` in `content/16-week/route.yaml`. The footer reads the date from that file.

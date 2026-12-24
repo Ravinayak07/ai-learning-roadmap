@@ -8,18 +8,18 @@ phase: Phase 2
 when: Month 2
 hours: about 20 hours
 milestone: models
-why: The transformer is just a particular arrangement of these parts. Without them, words like weights, gradients, fine-tuning and LoRA stay magic.
+why: Build a small network so you can follow the weights, gradients and tensor shapes in a transformer.
 model: A neural net is a differentiable program whose parameters are found by gradient descent. Knowledge lives as patterns spread across the weights, not as records you can look up.
 ideas:
   - A neuron is a weighted sum plus a nonlinearity. Without the nonlinearity, stacked layers collapse into one.
   - "The training cycle: forward pass, loss, backpropagation (the chain rule over a computation graph), optimizer step."
   - Tensor shapes and batch dimensions are the most practical skill in this stage.
-  - "This is why hallucination and RAG exist: you can't look up, edit or delete a fact inside the weights."
+  - Weights encode distributed patterns. A separate source of truth makes changing facts easier to verify.
 steps:
   - id: C1
     title: Neural Networks, chapters 1–4
     by: 3Blue1Brown
-    url: https://www.3blue1brown.com/topics/neural-networks
+    url: https://www.3blue1brown.com/?topic=neural-networks
     type: Video
     time: 1.5 hrs
   - id: C2
@@ -50,35 +50,30 @@ steps:
     url: https://docs.pytorch.org/tutorials/beginner/basics/intro.html
     type: Docs
     time: 3 hrs
-note: Type every line along with Karpathy. No AI-written code in the from-scratch projects.
+note: Type along with the training examples, then rebuild one loop from memory.
 project:
   title: A tiny language model
   text: Train a character-level language model on a corpus you choose, like names or your own codebase. Sample from it at different temperatures. That's LLM sampling in miniature.
 check:
   - You can write a training loop from memory and explain why the loss went NaN.
-  - You can estimate that a 7B-parameter model needs about 14 GB in fp16 just to run.
-  - You can explain why you can't “edit a fact” inside the weights.
+  - You can estimate storage for 7 billion FP16 weights (about 14 GB) and explain what else inference needs.
+  - You can explain why changing a fact in a model is harder than updating a database row.
 skip: CNNs and GANs in depth, TensorFlow/Keras, CUDA, deriving backprop by hand for every layer type.
 going_further:
   - phase: 2
-    after_this_stage: read and modify training code, understand what "weights," "activations" and "gradients" physically are, and reason about GPU memory.
     project_ideas:
       - A micrograd-style autograd engine. Add a new operation and verify its gradient against finite differences.
-      - A character-level language model on a corpus of your choice (names, your own codebase). Sample at different temperatures. This is literally LLM sampling in miniature.
       - "**Break training on purpose:** learning rate too high, no normalization, bad initialization. Learn to diagnose each from the loss curve."
       - Project learned embeddings into 2D and look for clusters.
     misconceptions:
-      - |-
-        "Facts live in specific neurons." Mostly they're distributed, stored in superposition.
-      - |-
-        "It's a black box, so there's no need to understand it."
-      - |-
-        "Neurons work like brain neurons." The analogy is loose.
+      - "\"Facts live in specific neurons.\" Mostly they're distributed, stored in superposition."
+      - "\"It's a black box, so there's no need to understand it.\""
+      - "\"Neurons work like brain neurons.\" The analogy is loose."
     more_resources:
       - group: Start here
         resources:
           - name: 3Blue1Brown — Neural Networks, chapters 1–4
-            url: https://www.3blue1brown.com/topics/neural-networks
+            url: https://www.3blue1brown.com/?topic=neural-networks
             meta:
               - Video
               - Beginner
@@ -116,7 +111,7 @@ going_further:
               - Free
               - ~15–20 hrs
             why: |-
-              **The single best resource in this phase. Type every line along with him.**
+              Type the examples alongside the videos.
               1. [Building micrograd](https://www.youtube.com/watch?v=VMj-3S1tku0) (backprop from scratch, 2.5 hrs).
               2. [makemore Part 1](https://www.youtube.com/watch?v=PaCmpygFfXo) (bigram language model).
               3. [makemore Part 2: MLP](https://www.youtube.com/watch?v=TCH_1BHY58I), then Parts 3–5.
@@ -167,7 +162,7 @@ going_further:
               - Book
               - Intermediate
               - Free PDF
-            why: Modern and beautifully illustrated. An excellent reference through Phase 3.
+            why: Modern and beautifully illustrated. An excellent reference through Stage D.
           - name: Dive into Deep Learning (d2l.ai)
             url: https://d2l.ai/
             meta:

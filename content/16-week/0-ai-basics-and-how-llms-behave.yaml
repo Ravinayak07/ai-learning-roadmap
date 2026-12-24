@@ -1,66 +1,72 @@
-# 16-week route, Get started: AI basics and how LLMs behave
+# Agent Engineering · How language models work
 # Courses are listed in the order to take them. See CONTRIBUTING.md before adding or replacing one.
 
 id: r0
 phase: 0
-marker: "0"
+marker: '0'
 label: Get started
-title: AI basics and how LLMs behave
-when: Pre-week to Week 2
+title: How language models work
+when: Week 1
 milestone: orient
-intro: "General AI fluency before any agent code: what LLMs are, how to prompt them and check their answers, what they can and can't do, and how a prompt becomes a response."
+intro: Learn what a large language model (LLM) can do and how to check its work.
 courses:
-  - num: "00"
+  - num: '00'
     title: AI Foundations
     provider: OpenAI
     url: https://academy.openai.com/public/courses/ai-foundations-dnq5w
-    topics: AI / LLM basics, prompting, providing context, verifying output, responsible use.
-    when: Pre-week / Week 1
-    practice: Choose one real work task and inspect where LLM answers need verification.
-    recommendation: General AI fluency; little code.
+    topics: Prompting, context and verification.
+    when: Week 1
+    practice: Give a model a short public article. Check each claim in its summary against the source.
     action: Learn briefly
-  - num: "01"
+  - num: '03'
+    title: AI Capabilities and Limitations
+    provider: Anthropic
+    url: https://academy.claude.com/courses/ai-capabilities-and-limitations
+    topics: Prediction, context limits and common failure modes.
+    when: Week 1
+    practice: Try the same question with missing or conflicting evidence. Record when the model should ask for help.
+    action: Complete
+  - num: '37'
+    title: Introduction to evals
+    provider: Anthropic
+    url: https://academy.claude.com/courses/introduction-to-evals
+    when: Week 1
+    practice: Write five example tasks with expected results. Keep one aside to test your next change.
+    action: Complete
+    topics: Test cases, success criteria and grading.
+  - num: '01'
     title: Claude 101
     provider: Anthropic
     url: https://academy.claude.com/courses/claude-101
     topics: Claude chat, projects, artifacts, skills, connectors, research and everyday prompting.
-    when: Pre-week / Week 1
-    practice: Create a Claude project and test a reusable instruction.
-    recommendation: Basic product tour; a gentle first step if you haven't used Claude before.
+    when: Week 1
+    practice: Save one reusable instruction in a Claude project.
     action: Learn briefly
-  - num: "02"
-    title: "AI Fluency: Framework and Foundations"
+    optional: true
+  - num: '02'
+    title: 'AI Fluency: Framework and Foundations'
     provider: Anthropic
     url: https://academy.claude.com/courses/ai-fluency-framework-foundations
-    topics: "4D framework: delegation, description, discernment, diligence; human review and responsible collaboration."
-    when: Pre-week / Week 1
-    practice: Apply 4D to a real engineering request.
-    recommendation: Good mindset course; not a prerequisite for writing agent code.
+    topics: '4D framework: delegation, description, discernment, diligence; human review and responsible collaboration.'
+    when: Week 1
+    practice: Identify which parts of a task need human review.
     action: Learn briefly
-  - num: "03"
-    title: AI Capabilities and Limitations
-    provider: Anthropic
-    url: https://academy.claude.com/courses/ai-capabilities-and-limitations
-    topics: What LLMs can / cannot do, next-token prediction, context limits, reliability, steerability and model behavior.
-    when: Weeks 1–2
-    practice: List failure modes to handle in all later projects.
-    recommendation: Useful transferable mental models; some overlap with Hugging Face.
-    action: Learn deeply
-  - num: "04"
+    optional: true
+  - num: '04'
     title: LLM Course
     provider: Hugging Face
     url: https://huggingface.co/learn/llm-course/chapter1/1
     topics: Transformers, tokens, embeddings, attention and inference; begin with chapters 1–2.
-    when: Weeks 1–2
-    practice: Draw prompt → tokenization → model inference → response.
-    recommendation: Optional deeper theory, not a full ML prerequisite.
+    when: Week 1
+    practice: Draw how a prompt becomes a response after reading chapters 1 and 2.
     action: Learn briefly
-  - num: "05"
+    optional: true
+  - num: '05'
     title: Applied AI Foundations
     provider: OpenAI
     url: https://academy.openai.com/public/courses/applied-ai-foundations-szsmv
     topics: Repeatable task workflows, structured inputs / outputs, selection of AI capabilities, validation and review gates.
-    when: Weeks 1–2
-    practice: Convert a manual task into a reviewed workflow specification.
-    recommendation: Useful workflow framing; overlaps with later agent courses.
+    when: Week 1
+    practice: Sketch the review points in a manual workflow.
     action: Learn briefly
+    optional: true

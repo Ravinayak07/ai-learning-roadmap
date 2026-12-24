@@ -25,7 +25,7 @@ papers:
       - title: Training LMs to follow instructions, InstructGPT (2022)
         url: https://arxiv.org/abs/2203.02155
         difficulty: 2
-        note: The RLHF recipe.
+        note: An early example of instruction tuning with human feedback.
       - title: Lost in the Middle (2023)
         url: https://arxiv.org/abs/2307.03172
         difficulty: 1
@@ -136,7 +136,7 @@ papers:
       - title: The Llama 3 Herd of Models (2024)
         url: https://arxiv.org/abs/2407.21783
         difficulty: 2
-        note: "Long but readable: a modern LLM recipe end to end."
+        note: "A 2024 example of an end-to-end training pipeline."
   - after: Any time
     papers:
       - title: "Rich Sutton: The Bitter Lesson (2019)"
@@ -152,13 +152,16 @@ core_shelf:
   - "**Raschka:** [*Build a Large Language Model (From Scratch)*](https://github.com/rasbt/LLMs-from-scratch)"
   - "**Chip Huyen:** [*AI Engineering* (O'Reilly)](https://www.oreilly.com/library/view/ai-engineering/9781098166298/)"
   - "**Anthropic engineering posts:** [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents), [Effective Context Engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [Writing Effective Tools](https://www.anthropic.com/research/writing-tools-for-agents), [Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system)"
-  - "**Cognition:** [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents), read with #4"
+  - "**Cognition:** [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents), pair with Anthropic’s research system"
   - "**[12-Factor Agents](https://github.com/humanlayer/12-factor-agents)** plus the **[Manus context-engineering post](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)**"
   - "**[Hamel Husain's evals writing](https://hamel.dev/)**"
   - "**Simon Willison's [prompt-injection series](https://simonwillison.net/series/prompt-injection/) and [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)**, plus the **[OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)**"
   - "**Code to read:** [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent), then the [Codex CLI](https://github.com/openai/codex) or [Gemini CLI](https://github.com/google-gemini/gemini-cli) source"
   - "**LangGraph's concept docs** ([graph API](https://docs.langchain.com/oss/python/langgraph/graph-api), [persistence](https://docs.langchain.com/oss/python/langgraph/persistence)), for the orchestration vocabulary even if you never use LangGraph"
 staying_current:
+  - name: OpenAI API deprecations
+    url: https://developers.openai.com/api/docs/deprecations
+    why: Check the exact model ID and endpoint from a tutorial before you run its examples.
   - name: Simon Willison's blog
     url: https://simonwillison.net/
     meta:
@@ -166,33 +169,37 @@ staying_current:
     why: Near-daily, clear notes on new models, tools and security issues.
   - name: Latent Space
     url: https://www.latent.space/
-    why: Podcast and newsletter for AI engineers. Their [2025 AI Engineering Reading List](https://www.latent.space/p/2025-papers) is a curated paper list.
+    why: Interviews with AI engineers about the systems they build.
   - name: Anthropic Engineering blog
     url: https://www.anthropic.com/engineering
     why: Practical agent-building posts.
-  - title: "**[Ahead of AI"
-    why: Sebastian Raschka](https://magazine.sebastianraschka.com/)** — Research explained clearly, especially model architectures.
-  - title: "**[Interconnects"
-    why: Nathan Lambert](https://www.interconnects.ai/)** — Post-training, RL and open models.
-  - title: "**[The Batch"
-    why: DeepLearning.AI](https://www.deeplearning.ai/the-batch/)** — A weekly, beginner-friendly news digest.
+  - name: Ahead of AI — Sebastian Raschka
+    url: https://magazine.sebastianraschka.com/
+    why: Research explained clearly, especially model architectures.
+  - name: Interconnects — Nathan Lambert
+    url: https://www.interconnects.ai/
+    why: Post-training, RL and open models.
+  - name: The Batch — DeepLearning.AI
+    url: https://www.deeplearning.ai/the-batch/
+    why: A weekly, beginner-friendly news digest.
   - title: "**[Chip Huyen](https://huyenchip.com/blog/)**, **[Lilian Weng](https://lilianweng.github.io/)**, **[Eugene Yan](https://eugeneyan.com/)**, **[Hamel Husain](https://hamel.dev/)**"
     why: Occasional, high-signal long-form posts.
   - name: Andrej Karpathy on YouTube
     url: https://www.youtube.com/@AndrejKarpathy
     why: Including the practical [How I use LLMs](https://www.youtube.com/watch?v=EWvNQjAaOHw).
-  - title: "**[Maxime Labonne"
-    why: LLM Course](https://github.com/mlabonne/llm-course)** — A regularly updated resource map, useful for cross-checking this roadmap.
+  - name: Maxime Labonne — LLM Course
+    url: https://github.com/mlabonne/llm-course
+    why: A regularly updated resource map, useful for cross-checking this roadmap.
 catalogs:
   - name: Anthropic Claude Academy courses
     link: "[Official course catalog](https://academy.claude.com/courses)"
-    notes: Used to account for all 27 course entries visible during this review. Anthropic also publishes tutorials and use cases; these are **not** all separate courses.
-  - name: OpenAI Academy courses
-    link: "[Official course hub](https://academy.openai.com/pages/courses)"
-    notes: Includes Foundations, 5 API Builder courses, 3 Codex Builder courses, plus leadership and education courses. The public catalog may require sign-in / client-side rendering.
-  - name: OpenAI course descriptions / learning paths
-    link: "[Official Help Center](https://help.openai.com/en/articles/20001270-openai-academy-courses)"
-    notes: The OpenAI API and Codex sub-paths can award completion certificates; course badges / pathway certificates are **not** professional certifications.
+    notes: Find product-specific courses and training for different professions.
+  - name: OpenAI Academy
+    link: "[Course catalog](https://academy.openai.com/pages/courses)"
+    notes: Sign in to enroll and keep your course progress.
+  - name: OpenAI learning paths
+    link: "[Course descriptions and durations](https://help.openai.com/en/articles/20001270-openai-academy-courses)"
+    notes: Check prerequisites, assessments and completion criteria.
   - name: Claude developer courses
     link: "[Build with Claude](https://academy.claude.com/collections/build-with-claude)"
-    notes: Good place to check for added or renamed developer training.
+    notes: API, tools and agent development.

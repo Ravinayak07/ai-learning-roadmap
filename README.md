@@ -1,27 +1,37 @@
 # AI Learning Roadmap
 
-A free, guided roadmap for learning AI engineering: from how large language models work to building, evaluating and shipping AI agents. It tells you what to study, in what order, how deep to go, and what to build along the way. Each concept gets one recommended resource, so you don't have to choose from a hundred.
+Learn AI engineering through short lessons, hands-on projects and a checklist of skills you can demonstrate.
 
-**Open the roadmap: https://ravinayak07.github.io/ai-learning-roadmap/**
+[Open the published roadmap](https://ravinayak07.github.io/ai-learning-roadmap/)
 
-There are two routes through the same milestones. Pick the one that fits you:
+## Choose a path
 
-- **Agent Engineering (16 weeks).** A course-based route through OpenAI Academy, Anthropic Academy, Hugging Face, LangChain Academy, DeepLearning.AI and official docs, with one portfolio project per phase. Best if you can code and want to build LLM apps and agents soon.
-- **First Principles (about 15 months).** The most beginner-friendly video, article or course for each concept, from math and ML basics through neural networks and transformers to agent architecture, with a project in every stage and a capstone. Best if you want to understand how AI works under the hood.
+| Path | Starting point | What you’ll build |
+| --- | --- | --- |
+| Agent Engineering, 16 weeks | You can already code and want to build AI applications. | Five projects from invoice extraction to a release dashboard. Fine-tuning is an optional extension. |
+| First Principles, about 15 months | You want to understand the math and models. Projects use Python. | Nine practice projects and a capstone. Work on Stage E on weekends while studying B–D. |
+
+The roadmap is free. Some labs, books, model calls and GPU sessions cost money. Check provider pricing before an exercise.
 
 ## How to use it
 
-1. On the Start page, choose a route.
-2. Open the stage you're on. Work through its resources from top to bottom; labels such as *Learn briefly* or *Complete + learn deeply* tell you how deep to go.
-3. Build the stage's project, check yourself against its list, then move to the next stage.
+1. Choose **Start path** or expand **Compare paths** to see both schedules.
+2. Follow **Up next**. Check off each lesson or project as you finish. Optional work stays separate from path progress.
+3. Use **Continue learning** to return to your next step. Search with **Ctrl K** or **⌘ K** to jump to a stage, lesson or project.
 
-Your ticks are saved in your own browser. Use **Export progress** in the footer to back them up or move them to another computer.
+Progress stays in your browser. Use **Export progress** and **Import progress** in the footer to move it across devices or between a local copy and the published site. Existing checkmarks for retained lessons carry over. The percentage can change when the core lessons change.
+
+## Curriculum review
+
+The engineering path starts with a small evaluation set in week 1. The same tests grow through retrieval, access checks, handoffs and a rollback rehearsal in week 16. The longer path keeps the math and model-building sequence and now includes a free reranking tutorial, with the paid book as optional reading.
+
+The review checked course availability against [Claude Academy](https://academy.claude.com/courses) and [OpenAI Academy](https://help.openai.com/en/articles/20001270-openai-academy-courses). For version-sensitive exercises, follow the [MCP specification](https://modelcontextprotocol.io/specification/latest), [structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs), [agent evaluation guide](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [OWASP agent risk guidance](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
 
 ## What's in the site
 
 | Page | What it's for |
 | --- | --- |
-| Start | Choose a route, and see both routes side by side |
+| Home | Choose, compare or resume a path |
 | Roadmap | Your route's stages, with what to do next |
 | Projects | Every project from both routes |
 | Concepts | The mental models every stage builds on, including an interactive anatomy of an agent |
@@ -50,11 +60,12 @@ Then open `index.html` in any modern browser. Run the build again after you edit
 | `scripts/build.py` | Checks `content/` and builds `site-data.js` |
 | `scripts/check_links.py` | Checks the links in `content/` |
 | `index.html`, `app.js`, `styles.css` | The site |
+| `assets/` | Local illustrations, fonts and font licenses |
 
 ## A note on links
 
-Course catalogs change. The site's footer shows when the 16-week route was last reviewed, and a scheduled job checks every link on both routes weekly. If a link has moved, check the provider's course catalog, then [report it](../../issues/new/choose).
+Course catalogs change. The footer shows the curriculum review date. A weekly job checks whether links respond. It cannot confirm lesson quality or access behind sign-in. If a link has moved, check the provider's course catalog, then [report it](../../issues/new/choose).
 
 ## License
 
-The code is under the [MIT License](LICENSE). The roadmap content in `content/` is under [CC BY-SA 4.0](LICENSE-CONTENT). Linked courses, videos, articles and papers belong to their authors.
+The code is under the [MIT License](LICENSE). The roadmap content in `content/` is under [CC BY-SA 4.0](LICENSE-CONTENT). Linked courses, videos, articles and papers belong to their authors. The bundled DM Sans and Plus Jakarta Sans fonts use the SIL Open Font License, included in `assets/`.

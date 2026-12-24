@@ -6,17 +6,17 @@ id: D
 title: Transformers and LLMs
 phase: Phase 3
 when: Months 3–4
-hours: about 30 hours
+hours: about 22 hours
 milestone: models
-why: "The most important fundamentals stage. It explains every LLM behaviour you'll design around: cost, latency, context limits, hallucination, and why prompt injection works."
-model: A stateless next-token function. Chat, tools, memory and reasoning are protocols layered on top, made by formatting the tokens going in and parsing the tokens coming out.
+why: Trace a prompt through a transformer, then build and sample from a small GPT.
+model: A decoder uses the tokens so far to predict what comes next. Training, context and decoding settings all affect the result.
 ideas:
   - "Tokenization: text becomes integer IDs from a fixed vocabulary. Cost and limits are counted in tokens."
   - "Attention: each token looks back at earlier tokens and blends in what matters. Anything in context can influence the output."
-  - Prefill vs decode, and the KV cache. This is why output tokens are slower and cost about 4–5× more than input tokens.
-  - "The training pipeline: pretraining, then supervised fine-tuning, then preference tuning (RLHF/DPO), then RL with verifiable rewards."
+  - Prefill processes the prompt. Decoding generates new tokens, reusing a key-value (KV) cache. Check current pricing for each model and cache policy.
+  - After pretraining, teams can combine supervised fine-tuning, preference optimization and reinforcement learning. Recipes vary.
   - "Chat templates: roles and tool calls are just special tokens in one sequence."
-  - The context window is a budget. For hard tasks, effective context is much smaller than advertised.
+  - Measure useful context length by moving evidence around and checking answer quality.
 steps:
   - id: D1
     title: Deep Dive into LLMs like ChatGPT
@@ -96,19 +96,17 @@ steps:
     cost: Paid book, free code
     optional: true
 project:
-  title: Chat-template X-ray
-  text: Load an open model's tokenizer, call apply_chat_template on a conversation that includes tool definitions and a tool call, and print the raw string. You'll see that roles and tools are just tokens. Nothing demystifies more in one sitting.
+  title: Inspect a chat template
+  text: Use apply_chat_template with a tool-capable tokenizer. Compare the rendered input with and without a tool definition and a previous call.
 check:
   - "You can narrate keystroke to streamed token: tokenize, prefill, KV cache, sample, detokenize, stream."
-  - You can explain why output tokens cost more than input tokens.
+  - You can distinguish time to first token from generation speed and estimate the cost of a sample request.
   - You can explain why prompt injection is structurally hard to fix.
 skip: Encoder–decoder (T5) details, BERT fine-tuning, distributed training, CUDA kernels.
 going_further:
   - phase: 3
-    after_this_stage: explain any LLM behavior from first principles (costs, latency, failure modes, why prompt injection works), and read model cards and architecture posts with understanding.
     project_ideas:
       - Train nanoGPT on a small corpus. **Implement the KV cache yourself** and measure the speedup.
-      - "**Chat-template X-ray.** Load an open model's tokenizer, call `apply_chat_template` with a conversation *including tool definitions and a tool call*, and print the raw string. You'll see that roles and tools are just tokens. This demystifies the most in one sitting."
       - "Tokenizer economics: count tokens for the same content in English vs another language you speak, and in JSON vs YAML vs markdown vs minified form."
       - |-
         **Sampling lab** with a local open model (via [Ollama](https://ollama.com/) or HF transformers):
@@ -117,18 +115,12 @@ going_further:
         - measure how much the outputs vary.
       - "**Context rot experiment.** Plant facts at different depths in contexts from 1k to 100k+ tokens. Test simple lookup *and* two-hop questions. Plot accuracy against length and position."
     misconceptions:
-      - |-
-        "It remembers our conversation." The client resends the history every time.
-      - |-
-        "A 1M-token context means it uses 1M tokens well."
-      - |-
-        "It knows what it doesn't know." Calibration is imperfect.
-      - |-
-        "It *just* predicts the next word, so it can't reason," and its mirror image, "it's basically AGI." Both framings are useless for engineering.
-      - |-
-        "Tool calling means the model runs code."
-      - |-
-        "Fine-tuning is how you teach it our company's data."
+      - "\"It remembers our conversation.\" The application or provider supplies the relevant history."
+      - "\"A 1M-token context means it uses 1M tokens well.\""
+      - "\"It knows what it doesn't know.\" Calibration is imperfect."
+      - "\"It *just* predicts the next word, so it can't reason,\" and its mirror image, \"it's basically AGI.\" Both framings are useless for engineering."
+      - "\"Tool calling means the model runs code.\""
+      - "\"Fine-tuning is how you teach it our company's data.\""
     more_resources:
       - group: Start here (visual and intuitive first)
         resources:
@@ -191,7 +183,7 @@ going_further:
             meta:
               - Course
               - Beginner
-              - Free
+              - Free videos, paid labs
               - ~1.5 hrs
             why: A visual short course by Jay Alammar and Maarten Grootendorst.
       - group: Core (build it yourself)
@@ -369,4 +361,3 @@ going_further:
               - Intermediate
               - Free
             why: The full academic NLP course, if you want breadth.
-          - title: "**Papers** (read *after* building; the Library lists them in order): Attention Is All You Need, GPT-3, InstructGPT, Chain-of-Thought, Scaling Laws, Chinchilla, DeepSeek-R1, Lost in the Middle."

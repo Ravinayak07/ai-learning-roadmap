@@ -35,13 +35,13 @@ checklist:
         text: Train a small GPT from scratch and implement a KV cache
       - id: l4
         level: MUST
-        text: Explain prefill vs decode, time to first token vs tokens per second, and why output tokens cost more
+        text: Explain prefill vs decode, time to first token vs tokens per second, and how to estimate request cost
       - id: l5
         level: MUST
         text: Explain sampling parameters and why temperature 0 isn't guaranteed deterministic
       - id: l6
         level: MUST
-        text: Explain pretraining → SFT → RLHF/DPO → RLVR and what each stage contributes
+        text: Compare pretraining, supervised fine-tuning, preference optimization and learning from verifiable rewards
       - id: l7
         level: MUST
         text: Show, by printing a chat template, that a conversation with tool calls is one token sequence
@@ -61,13 +61,13 @@ checklist:
         text: Implement tool calling over raw HTTP for two providers
       - id: a3
         level: MUST
-        text: Explain JSON mode vs constrained decoding vs parse-and-retry, and why field order matters
+        text: Distinguish JSON syntax, schema constraints and semantic validation. Handle refusals and incomplete responses
       - id: a4
         level: MUST
         text: Design tool interfaces and measure tool-selection accuracy
       - id: a5
         level: SHOULD
-        text: Build an MCP server; explain what MCP does and doesn't standardize
+        text: Build a read-only MCP server and check version, capabilities and authorization
   - group: Retrieval
     items:
       - id: r1
@@ -158,7 +158,7 @@ checklist:
         text: Evaluate agents on outcome, trajectory and cost across multiple trials (pass^k)
       - id: e4
         level: MUST
-        text: Instrument an agent so any run can be reconstructed from its trace
+        text: Use a redacted trace to reproduce a failure with test data
       - id: e5
         level: SHOULD
         text: Gate prompt and model changes on evals in CI
@@ -172,7 +172,7 @@ checklist:
         text: Find the lethal trifecta in an architecture and break one leg of it
       - id: s3
         level: MUST
-        text: Exploit your own agent through indirect injection, then mitigate it and measure the result
+        text: Verify that untrusted documents cannot trigger unauthorized actions in a mock environment
       - id: s4
         level: MUST
         text: Scope credentials to the end user and enforce authorization outside the model
@@ -195,7 +195,7 @@ checklist:
         text: Implement provider fallbacks, timeouts and circuit breakers
       - id: p4
         level: SHOULD
-        text: Run model upgrades as eval, then shadow traffic, then canary
+        text: Compare a model update on a held-out set and rehearse a staged rollout and rollback
       - id: p5
         level: SHOULD
         text: "Draw a full production architecture: gateway, durable execution, tool layer, retrieval, telemetry, eval loop"
@@ -206,7 +206,7 @@ checklist:
         text: Defend a prompt, RAG, fine-tune or distil choice for a given scenario
       - id: d2
         level: ADVANCED
-        text: LoRA-tune and evaluate a small model; distil a narrow task from a frontier model
+        text: Train and evaluate a LoRA adapter on a dataset that permits training
       - id: d3
         level: ADVANCED
         text: Serve an open model, measure throughput, and quantify quantization loss
@@ -224,14 +224,14 @@ checklist:
       - id: x3
         level: EXPERT
         text: Explain superposition and the current limits of interpretability
-  - group: Architect synthesis, the real test
+  - group: System design
     items:
       - id: z1
         level: ARCHITECT
         text: Answer all 14 architecture X-ray questions (in the Toolkit) for any agent diagram
       - id: z2
         level: ARCHITECT
-        text: "Complete the capstone: design doc, build, eval, red-team, postmortem"
+        text: "Complete the capstone with design, evaluation, safety checks and a postmortem"
       - id: z3
         level: ARCHITECT
         text: Point to the parts of your harness that exist only because of current model weaknesses, and say what you'd delete if the model improved
@@ -248,7 +248,7 @@ topic_map:
   - topic: "Inference: sampling, prefill/decode, KV cache"
     depth: MUST
     type: F/A
-  - topic: Training pipeline (pretrain → SFT → RLHF → RL with verifiers), conceptually
+  - topic: Pretraining and post-training options
     depth: MUST
     type: F
   - topic: Prompting as specification, structured outputs, tool-calling protocol

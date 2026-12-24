@@ -8,18 +8,19 @@ phase: Phase 10
 when: Month 12
 hours: about 6 hours
 milestone: tune
-why: Knowing when to fine-tune, distil or self-host, and more often, when not to.
-model: Fine-tuning changes how the model behaves by default; context changes what it knows right now. Serving is a memory-bandwidth and batching problem.
+why: Compare prompting, fine-tuning and local inference on a task you already know.
+model: Retrieval supplies evidence at query time. Fine-tuning changes model behavior. Measure both against a simple baseline.
 ideas:
-  - "Escalate in order: prompt, few-shot examples, RAG, fine-tune, distil."
+  - Choose an intervention based on the error. Missing evidence and inconsistent output formats call for different fixes.
   - Don't fine-tune to inject facts. Fine-tune for format, style, narrow tasks, or lower cost through distillation.
   - LoRA trains small adapters on top of frozen weights. For narrow tasks it's often as good as full fine-tuning.
   - Quantization shrinks the weights so more fits in GPU memory. Always evaluate the quality cost.
-  - Self-hosting pays off only at high, steady volume, and only once you count engineering time.
+  - Compare hosted and local inference using utilization, privacy requirements, hardware, latency and maintenance costs.
 steps:
   - id: J1
     title: Finetuning Large Language Models
     by: DeepLearning.AI
+    cost: Free videos, paid labs
     url: https://www.deeplearning.ai/courses/finetuning-large-language-models
     type: Course
     time: 1 hr
@@ -39,35 +40,28 @@ steps:
     url: https://unsloth.ai/docs
     type: Hands-on
     time: 3 hrs
+    cost: GPU access may cost extra
+    note: Check the model license and memory requirements before starting.
 project:
-  title: Distil a narrow task
-  text: Have a frontier model label about 2,000 examples, then LoRA-tune a 1–8B open model on them. Compare accuracy, latency and cost against the frontier model and against your Stage B classifier.
+  title: Adapt a small model
+  text: Reuse your Stage B task. Train a LoRA adapter with data you can use for training. Compare quality, latency and cost with the base model and the classifier on the same held-out examples.
 check:
   - You can make a defensible prompt, RAG, fine-tune or distil decision for five different scenarios.
   - You can estimate the memory and throughput needed to serve a model.
-  - You can explain why DPO needs no separate reward model.
+  - You can measure the effect of quantization on output quality and memory.
 skip: Full pretraining, CUDA kernels, distributed-training frameworks (unless you're moving into ML infrastructure).
 going_further:
   - phase: 10
-    after_this_stage: decide when to leave the API, run a distillation project end to end, and estimate the cost and capacity of self-hosting.
     project_ideas:
-      - |-
-        **Distill:**
-        - have a frontier model label about 2,000 examples;
-        - LoRA-tune a 1–8B open model;
-        - compare accuracy, latency and cost against the frontier model *and* against Phase 1's logistic-regression baseline.
+      - Try distillation only with a teacher and dataset that permit it. Validate sample labels before training and keep test data separate.
       - Serve a model with vLLM on a rented GPU. Load-test throughput against concurrency. Quantize to int4 and measure the quality change on your evals.
-      - Fine-tune an embedding model on synthetic query–passage pairs from your Phase 5 corpus. Measure the gain in recall@k.
+      - Fine-tune an embedding model on synthetic query–passage pairs from your Stage F corpus. Measure the gain in recall@k.
       - (Stretch) Train GRPO on a verifiable toy task and watch RL shape behavior.
     misconceptions:
-      - |-
-        "Fine-tune on our docs so it knows our product."
-      - |-
-        "LoRA means lower quality." For narrow tasks it's often comparable.
-      - |-
-        "Self-hosting is cheaper." Only at high, sustained utilization, and only if you count engineering time.
-      - |-
-        "Quantization is free." Always eval it, especially on reasoning and long context.
+      - "\"Fine-tune on our docs so it knows our product.\""
+      - "\"LoRA means lower quality.\" For narrow tasks it's often comparable."
+      - "\"Self-hosting is always cheaper.\" Compare total costs at your expected traffic level."
+      - "\"Quantization is free.\" Always eval it, especially on reasoning and long context."
     more_resources:
       - group: Start here
         resources:
@@ -76,7 +70,7 @@ going_further:
             meta:
               - Course
               - Beginner
-              - Free
+              - Free videos, paid labs
               - ~1 hr
             why: What fine-tuning is, when to use it, and data preparation, in one sitting.
           - name: Sebastian Raschka — Practical Tips for Finetuning LLMs Using LoRA
@@ -102,7 +96,7 @@ going_further:
               - Beginner
               - Free
               - 2–3 hrs
-            why: Fine-tune an open model on a free Colab GPU by following a notebook.
+            why: Fine-tune an open model in Colab if GPU time is available by following a notebook.
           - name: Ollama
             url: https://ollama.com/
             meta:
@@ -161,7 +155,7 @@ going_further:
               - Docs
               - Intermediate
               - Free
-            why: The most widely used open serving engine.
+            why: Check batching and serving options.
           - name: Maarten Grootendorst — A Visual Guide to Mixture of Experts
             url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-mixture-of-experts
             meta:
@@ -175,21 +169,11 @@ going_further:
             meta:
               - Course
               - Intermediate
-              - Free
+              - Free videos, paid labs
               - ~1.5 hrs
             why: RL fine-tuning made concrete.
       - group: Go deeper
         resources:
-          - title: |-
-              **Papers:**
-              - [LoRA](https://arxiv.org/abs/2106.09685)
-              - [QLoRA](https://arxiv.org/abs/2305.14314)
-              - [DPO](https://arxiv.org/abs/2305.18290)
-              - [DeepSeekMath (GRPO)](https://arxiv.org/abs/2402.03300)
-              - [vLLM / PagedAttention](https://arxiv.org/abs/2309.06180)
-              - [FlashAttention](https://arxiv.org/abs/2205.14135)
-              - [Speculative Decoding](https://arxiv.org/abs/2211.17192)
-              - [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (a readable end-to-end recipe for a modern LLM)
           - name: Horace He — Making Deep Learning Go Brrrr From First Principles
             url: https://horace.io/brrr_intro.html
             meta:

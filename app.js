@@ -4,6 +4,7 @@
   const P = window.ROADMAP;        // 15-month route: stages, concepts, checklist, toolkit
   const G = window.GENERATED;      // course rows, extra resources and notes for both routes
   const M = window.ROUTES_META;    // stage names and the shared milestones
+  if (!P || !G || !M) return;
   const KEY = "ai-roadmap-progress-v1";
   const PREFS_KEY = "ai-roadmap-prefs-v1";
   const ROUTE_IDS = ["agents", "foundations"];
@@ -36,8 +37,8 @@
   function setDone(id, on) { if (on) state.done[id] = true; else delete state.done[id]; save(); }
   function updateStorageNote() {
     $("#storage-note").textContent = storageOK
-      ? "Your ticks are saved in this browser on this computer."
-      : "This browser isn't saving your ticks (a private window or blocked storage). Use Export progress to keep a copy.";
+      ? "Progress is saved in this browser."
+      : "Browser storage is unavailable. Export progress to keep a copy.";
   }
 
   // =====================================================================
@@ -45,8 +46,7 @@
   // =====================================================================
   function tierOf(action) {
     const a = action.toLowerCase();
-    if (a.startsWith("skip")) return "skip";
-    if (a.startsWith("complete + learn deeply") || a.startsWith("learn deeply")) return "deep";
+    if (a.startsWith("learn deeply")) return "deep";
     if (a.startsWith("complete")) return "complete";
     return "brief";
   }
@@ -54,10 +54,10 @@
   function agentItem(r, optional) {
     const single = r.links.length === 1 ? r.links[0] : null;
     return {
-      id: "AE-" + r.num, num: r.num, title: r.title, provider: r.provider,
+      id: "AE-" + r.num, title: r.title, provider: r.provider, cost: r.cost,
       url: single ? single.url : null, links: r.links.length > 1 ? r.links : null,
-      when: optional ? r.timeline : r.when, topics: r.topics, practiceHtml: r.practiceHtml, recHtml: r.recHtml,
-      action: r.action, tier: tierOf(r.action), optional: !!optional, kind: "course"
+      when: r.when, topics: r.topics, practiceHtml: r.practiceHtml,
+      action: r.action, tier: tierOf(r.action), optional: !!(optional || r.optional), kind: "course"
     };
   }
 
@@ -78,10 +78,10 @@
     project: s.project ? { kind: "project", id: "P-" + s.id, title: s.project.title, textHtml: esc(s.project.text) } : null
   }));
   planStages.push({
-    id: "END", route: "foundations", finish: true, label: "Finish line", marker: "✓", title: "Capstone: prove it end to end",
-    phase: "Phase 11 and section 8", when: "Months 13–15", why: "Pick a domain you know from work and prove it end to end.",
+    id: "END", route: "foundations", finish: true, label: "Finish line", marker: "✓", title: "Capstone project",
+    when: "Months 13–15", why: "Solve one problem in a domain you know.",
     milestone: "prove", phases: [11], items: [],
-    project: { kind: "project", id: "P-END", title: "Your capstone", textHtml: "Design doc, build, evaluation, red-team and postmortem, all five steps below." }
+    project: { kind: "project", id: "P-END", title: "Your capstone", textHtml: "Include your design, working demo, evaluation results, safety checks and postmortem." }
   });
 
   const ROUTES = {
@@ -125,7 +125,7 @@
     return ROUTES.agents.extras.find((x) => x.id === id) || null;
   }
   function defaultRoute() {
-    if (prefs.route && ROUTES[prefs.route]) return prefs.route;
+    if (ROUTE_IDS.includes(prefs.route)) return prefs.route;
     if (routeStarted("foundations") && !routeStarted("agents")) return "foundations";
     return "agents";
   }
@@ -134,7 +134,7 @@
   // Shared pieces
   // =====================================================================
   function itemTitleHTML(it) {
-    if (it.url) return link(it.url, esc(it.title));
+    if (it.url) return link(it.url, esc(it.title) + icon("external"));
     if (it.links && it.links.length) {
       return Array.isArray(it.links[0])
         ? `${esc(it.title)}: ${it.links.map((l) => link(l[1], esc(l[0]))).join(", ")}`
@@ -144,7 +144,7 @@
   }
   function spineMeta(it) {
     const kind = it.by ? `${it.type} by ${it.by}` : it.type;
-    return `${kind}, ${it.time}${it.cost ? `. ${it.cost}` : ""}`;
+    return [kind, it.time, it.cost].filter(Boolean).join(" · ");
   }
   const actionPill = (it) => `<span class="pill tier-${it.tier}">${esc(it.action)}</span>`;
   const optionalPill = '<span class="pill tier-skip">Optional</span>';
@@ -154,7 +154,7 @@
     return `
       <div class="progress">
         <div class="progress-bar" role="progressbar" aria-label="${esc(label || "Progress")}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${pct}%"></span></div>
-        <p class="progress-text">${done} of ${total} ${noun} done</p>
+        <p class="progress-text">${done} of ${total} ${noun} complete <strong>${pct}%</strong></p>
       </div>`;
   }
 
@@ -166,18 +166,16 @@
     const done = !!state.done[it.id];
     const isNext = it.id === nextId;
     const cls = `item${done ? " is-done" : ""}${isNext ? " is-next" : ""}`;
-    const box = `<input type="checkbox" data-id="${it.id}"${done ? " checked" : ""} aria-label="Done: ${esc(it.title)}">`;
+    const box = `<input type="checkbox" data-id="${esc(it.id)}"${done ? " checked" : ""} aria-label="Done: ${esc(it.title)}">`;
     const flag = isNext ? `<span class="next-flag">${nextLabel || "Up next"}</span>` : "";
     if (it.kind === "course") {
       return `
         <li class="${cls}">
           ${box}
           <div class="item-main">
-            <p class="item-title"><span class="item-num">${esc(it.num)}</span> ${itemTitleHTML(it)}</p>
-            <p class="item-sub">${it.provider ? `${esc(it.provider)}, ` : ""}${esc(it.when)} ${actionPill(it)}${flag}</p>
-            <p class="item-topics">${esc(it.topics)}</p>
-            <p class="item-do"><strong>Practice:</strong> ${it.practiceHtml}</p>
-            <p class="item-rec">${it.recHtml}</p>
+            <p class="item-title">${itemTitleHTML(it)}</p>
+            <p class="item-sub">${esc([it.provider, it.when, it.cost].filter(Boolean).join(" · "))} ${actionPill(it)}${flag}</p>
+            <p class="item-do">${it.practiceHtml}</p>
           </div>
         </li>`;
     }
@@ -185,7 +183,7 @@
       <li class="${cls}">
         ${box}
         <div class="item-main">
-          <p class="item-title">${itemTitleHTML(it)}${it.optional ? ` ${optionalPill}` : ""}</p>
+          <p class="item-title">${itemTitleHTML(it)}</p>
           <p class="item-sub">${esc(spineMeta(it))}${flag}</p>
           ${it.note ? `<p class="item-note">${esc(it.note)}</p>` : ""}
         </div>
@@ -201,8 +199,8 @@
         <div class="project-main">
           <p class="project-title">${esc(p.title)}${o.isNext ? `<span class="next-flag">${esc(o.nextLabel || "Up next")}</span>` : ""}</p>
           ${o.where ? `<p class="project-where">${o.where}</p>` : ""}
-          <p>${p.checkHtml ? "<strong>What makes it credible:</strong> " : ""}${p.textHtml}</p>
-          ${p.checkHtml ? `<p><strong>Completion checkpoint:</strong> ${p.checkHtml}</p>` : ""}
+          <p>${p.textHtml}</p>
+          ${p.checkHtml ? `<p><strong>To finish</strong> · ${p.checkHtml}</p>` : ""}
         </div>
       </div>`;
   }
@@ -216,123 +214,84 @@
       <dl class="legend">${G.agents.legend.map((l) => `
         <div>
           <dt><span class="pill tier-${tierOf(l.action)}">${esc(l.action)}</span></dt>
-          <dd>${l.whatHtml} <span class="legend-deadline">Counts toward the 16 weeks? ${l.deadlineHtml}</span></dd>
+          <dd>${l.whatHtml}</dd>
         </div>`).join("")}
       </dl>`;
   }
 
   function stageName(s) { return s.finish ? s.title : `${s.label}: ${s.title}`; }
-  function stageHref(s) { return `#/route/${s.route}/${s.id}`; }
+  function stageHref(s, item) {
+    return `#/route/${s.route}/${s.id}` + (item ? "/" + encodeURIComponent(item.id) : "");
+  }
 
   // =====================================================================
   // Home
   // =====================================================================
+  const symbols = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    stages: '<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    lessons: '<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/>',
+    projects: '<path d="M3 18V6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Zm0-8h18"/>',
+    arrow: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    check: '<path d="m4 12 5 5 11-11"/>',
+    external: '<path d="M5 19 19 5H7m12 0v12"/>',
+    compare: '<path d="M12 3v18M8 5H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M16 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M6 10h2m8 0h2M6 14h2m8 0h2"/>',
+    flag: '<path d="M5 22V4c5-5 9 4 15 0v11c-6 4-10-5-15 0"/>',
+  };
+  function icon(name) {
+    return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${symbols[name]}</svg>`;
+  }
+
   function viewHome() {
+    const active = ROUTE_IDS.some(routeStarted);
     return `
       <div class="wrap-wide home">
-        <section class="hero">
-          <h1>Learn AI engineering, one step at a time</h1>
-          <p class="lede">This guide brings two roadmaps together. Pick the route that fits you, work through its steps in order, and tick each one off. You only ever need the next step.</p>
-          ${continueHTML()}
-        </section>
-
-        <section class="choose" aria-labelledby="choose-h">
-          <h2 id="choose-h">Choose your route</h2>
-          <div class="route-cards">${ROUTE_IDS.map(routeCardHTML).join("")}</div>
-          <p class="unsure"><strong>Not sure?</strong> If you want to build sooner, take Agent Engineering. The 15-month route suggests a similar fast track: build first, then go back for the foundations. Its warning is that until you do, you're building on a shaky model of the model, and you'll notice it when debugging. You can switch routes at any time; each keeps its own progress.</p>
-        </section>
-
-        <section class="journey" aria-labelledby="journey-h">
-          <h2 id="journey-h">Both routes, side by side</h2>
-          <p class="section-lede">Both routes pass through the same milestones in the same order. The 15-month route spends much longer on how models work before you start building. Select any stop to open it.</p>
+        <header class="hero">
+          <h1>${active ? "Your learning paths" : "Choose your learning path"}</h1>
+          <p>${active ? "Pick up where you left off. Each path saves its own progress." : "Learn AI engineering with guided lessons and hands-on projects."}</p>
+        </header>
+        <div class="route-cards">${ROUTE_IDS.map(routeCardHTML).join("")}</div>
+        <details class="fold comparison" data-fold="comparison">
+          <summary>${icon("compare")} Compare paths <span>See the stages side by side</span></summary>
           ${journeyHTML()}
-        </section>
-
-        <section class="howto" aria-labelledby="how-h">
-          <h2 id="how-h">How each stage works</h2>
-          <ol class="how-steps">
-            <li><strong>Open the stage you're on.</strong> The roadmap marks it for you. Each stage has its own page, so you only see what you need now.</li>
-            <li><strong>Work through it top to bottom.</strong> Labels such as <span class="pill tier-brief">Learn briefly</span> or <span class="pill tier-deep">Complete + learn deeply</span> tell you how deep to go.</li>
-            <li><strong>Build, check, move on.</strong> Build the stage's project, check yourself against its list, then open the next stage.</li>
-          </ol>
-        </section>
-
-        <section class="keep" aria-labelledby="keep-h">
-          <h2 id="keep-h">Worth remembering</h2>
-          <ul class="keep-list">
-            <li>If you feel overwhelmed, follow only the steps on your route, in order. Everything else here is optional depth.</li>
-            <li>Your project work matters more than badge completion.</li>
-            <li>In the from-scratch projects, AI may explain but you type. After that, use coding agents freely: by then you can review what they write.</li>
-            <li>${G.agents.goldenRuleHtml}</li>
-          </ul>
-        </section>
+        </details>
       </div>`;
-  }
-
-  function continueHTML() {
-    const candidates = [defaultRoute(), other(defaultRoute())].filter(routeStarted);
-    if (!candidates.length) return "";
-    const route = candidates[0];
-    const nu = nextUp(route);
-    const R = ROUTES[route];
-    if (!nu) {
-      return `
-        <div class="continue route-${route}">
-          <p class="continue-label">You've finished the ${esc(R.name)} route.</p>
-          <a class="btn" href="#/route/${route}">See your route</a>
-        </div>`;
-    }
-    const title = nu.step.kind === "project" ? `Build ${nu.step.title}` : nu.step.title;
-    return `
-      <div class="continue route-${route}">
-        <p class="continue-label">Pick up where you left off</p>
-        <p class="continue-title">${esc(title)}</p>
-        <p class="continue-where">${esc(R.name)}, ${esc(stageName(nu.stage))}</p>
-        <a class="btn" href="${stageHref(nu.stage)}">Continue</a>
-        ${alsoLine(nu.stage)}
-      </div>`;
-  }
-
-  function alsoLine(stage) {
-    const al = alongsideOf(stage);
-    if (!al) return "";
-    const t = al.step.kind === "project" ? `Build ${al.step.title}` : al.step.title;
-    return `<p class="continue-also"><strong>${alongsideLabel(al.stage)}:</strong> <a href="${stageHref(al.stage)}">${esc(t)}</a>, ${esc(stageName(al.stage))}</p>`;
-  }
-
-  function routeFacts(route) {
-    const R = ROUTES[route];
-    const core = R.stages.filter((s) => !s.optional);
-    const items = core.flatMap((s) => s.items.filter((i) => !i.optional)).length;
-    const projects = core.filter((s) => s.project && !s.finish).length;
-    if (route === "agents") {
-      return [
-        `${items} courses and docs in ${core.length} stages`,
-        `${projects} portfolio projects, plus an optional sixth`,
-        `Optional extras: a fine-tuning specialisation and ${R.extras.length} catalog courses`
-      ];
-    }
-    return [
-      `${items} resources in ${core.filter((s) => !s.finish).length} stages`,
-      `${projects} projects and a capstone`,
-      "About 155 hours of content at 10–12 hours a week"
-    ];
   }
 
   function routeCardHTML(route) {
     const R = ROUTES[route];
-    const all = routeSteps(route);
-    const d = countDone(all);
-    const started = routeStarted(route);
+    const core = R.stages.filter((s) => !s.optional);
+    const list = routeSteps(route);
+    const done = countDone(list);
+    const next = nextUp(route);
+    const started = done > 0;
+    const weekend = next && alongsideOf(next.stage);
+    const projects = list.filter((x) => x.kind === "project").length;
+    const facts = [
+      ["stages", core.length, "stages"],
+      ["lessons", list.length - projects, "lessons"],
+      ["projects", projects, "projects"]
+    ];
     return `
       <article class="route-card route-${route}">
-        <h3>${esc(R.name)}</h3>
-        <p class="route-length">${esc(R.length)}</p>
-        <p class="route-best"><strong>Best if</strong> ${esc(R.bestFor)}</p>
-        <p class="route-summary">${esc(R.summary)}</p>
-        <ul class="route-facts">${routeFacts(route).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-        ${started ? progress(d, all.length, "steps", `${R.name} progress`) : ""}
-        <a class="btn" href="#/route/${route}">${started ? "Continue this route" : esc(R.startLabel)}</a>
+        <div class="landscape">
+          <img src="assets/${route}.svg" width="1080" height="410" alt="">
+          <span class="length">${icon("clock")}${esc(R.lengthShort)}</span>
+        </div>
+        <div class="card-body">
+          <h2><a href="#/route/${route}">${esc(R.name)}</a></h2>
+          <p class="route-summary">${esc(R.summary)}</p>
+          <ul class="route-facts">${facts.map(([symbol, n, label]) => `<li>${icon(symbol)}${n} ${label}</li>`).join("")}</ul>
+          ${started ? `<div class="resume">
+            ${progress(done, list.length, "steps", R.name)}
+            ${next ? `<p>Next up &nbsp;<a href="${stageHref(next.stage, next.step)}">${esc(next.step.title)}</a></p>` : "<p>Path complete!</p>"}
+            ${weekend ? `<p>This weekend &nbsp;<a href="${stageHref(weekend.stage, weekend.step)}">${esc(weekend.step.title)}</a></p>` : ""}
+          </div>` : ""}
+          <a class="btn" href="${started && next ? stageHref(next.stage, next.step) : `#/route/${route}`}">
+            ${started ? (next ? "Continue learning" : "Review path") : "Start path"}<span class="sr-only"> — ${esc(R.name)}</span>${icon("arrow")}
+          </a>
+        </div>
       </article>`;
   }
 
@@ -388,79 +347,58 @@
   // =====================================================================
   function routeSwitchHTML(active) {
     return `
-      <nav class="switch" aria-label="Routes">
-        ${ROUTE_IDS.map((id) => `<a class="switch-opt route-${id}" href="#/route/${id}"${id === active ? ' aria-current="page"' : ""}><span class="switch-name">${esc(ROUTES[id].name)}</span><span class="switch-len">${esc(ROUTES[id].lengthShort)}</span></a>`).join("")}
+      <nav class="switch" aria-label="Learning paths">
+        ${ROUTE_IDS.map((id) => `<a class="route-${id}" href="#/route/${id}"${id === active ? ' aria-current="page"' : ""}>${esc(ROUTES[id].name)}</a>`).join("")}
       </nav>`;
   }
 
   function upNextHTML(route, nu) {
-    if (!nu) {
-      const extra = route === "agents"
-        ? `<p class="upnext-note">You've done the core 16 weeks. If you want to specialise, the optional <a href="#/route/agents/r6">fine-tuning stage</a> is next.</p>`
-        : `<p class="upnext-note">Every stage and the capstone are ticked. Keep the checklist and the X-ray questions handy.</p>`;
-      return `<section class="upnext" aria-labelledby="upnext-h"><h2 id="upnext-h" class="upnext-label">Up next</h2><p class="upnext-title">You've finished this route</p>${extra}</section>`;
-    }
-    const st = nu.step, s = nu.stage;
-    const inStage = steps(s);
-    const where = `<p class="upnext-where">${esc(stageName(s))}. ${countDone(inStage)} of ${inStage.length} done in this stage.</p>`;
-    let body, actions;
-    if (st.kind === "project") {
-      body = `<p class="upnext-note">${st.textHtml}</p>`;
-      actions = `<a class="btn" href="${stageHref(s)}">Open the stage</a><button type="button" class="btn-secondary" data-mark="${st.id}">Mark as built</button>`;
-    } else if (st.kind === "course") {
-      body = `<p class="upnext-sub">${st.provider ? `${esc(st.provider)}, ` : ""}${esc(st.when)} ${actionPill(st)}</p><p class="upnext-note"><strong>Practice:</strong> ${st.practiceHtml}</p>`;
-      actions = (st.url ? link(st.url, "Open the course", "btn") : `<a class="btn" href="${stageHref(s)}">Open the stage</a>`) +
-        `<button type="button" class="btn-secondary" data-mark="${st.id}">Mark as done</button>`;
-    } else {
-      body = `<p class="upnext-sub">${esc(spineMeta(st))}</p>${st.note ? `<p class="upnext-note">${esc(st.note)}</p>` : ""}${st.links ? `<p class="upnext-note">Open: ${st.links.map((l) => link(l[1], esc(l[0]))).join(", ")}</p>` : ""}`;
-      actions = (st.url ? link(st.url, "Open the resource", "btn") : `<a class="btn" href="${stageHref(s)}">Open the stage</a>`) +
-        `<button type="button" class="btn-secondary" data-mark="${st.id}">Mark as done</button>`;
-    }
-    const title = st.kind === "project" ? `Build ${st.title}` : st.title;
+    if (!nu) return `
+      <section class="upnext">
+        <h2>${icon("check")} Path complete!</h2>
+        <p>${route === "agents" ? 'Your core work is done. You can explore <a href="#/route/agents/r6">fine-tuning</a> next.' : "Your capstone is complete."}</p>
+        <a class="btn" href="#/skills">Review your skills</a>
+      </section>`;
+    const { step, stage } = nu;
+    const weekend = alongsideOf(stage);
+    const label = step.kind === "project" ? "Open project" : "Open stage";
     return `
-      <section class="upnext" aria-labelledby="upnext-h">
-        <h2 id="upnext-h" class="upnext-label">${routeStarted(route) ? "Up next" : "Start here"}</h2>
-        <p class="upnext-title"><span class="hl">${esc(title)}</span></p>
-        ${where}${body}
-        <div class="actions">${actions}</div>
-        ${upNextAlsoHTML(s)}
+      <section class="upnext">
+        <h2>${icon("flag")}${routeStarted(route) ? "Up next" : "Start here"}</h2>
+        <p class="upnext-meta">${esc([stage.label, step.when || step.time || stage.when, step.cost].filter(Boolean).join(" · "))}</p>
+        <h3>${esc(step.title)}</h3>
+        <p>${step.practiceHtml || step.textHtml || esc(step.note || (step.links ? "Work through the linked resources in order." : stage.why))}</p>
+        <div class="actions">
+          <a class="btn" href="${stageHref(stage, step)}">${label}${icon("arrow")}</a>
+          ${step.url ? link(step.url, `Open lesson ${icon("external")}`, "btn-secondary") : ""}
+          <button type="button" class="mark" data-mark="${step.id}">${icon("check")}Mark as done</button>
+        </div>
+        ${weekend ? `<div class="weekend"><strong>${alongsideLabel(weekend.stage)}</strong>
+          <a href="${stageHref(weekend.stage, weekend.step)}">${esc(weekend.step.title)}</a>
+          <button type="button" class="mark" data-mark="${weekend.step.id}">${icon("check")}Mark weekend step done</button></div>` : ""}
       </section>`;
   }
 
-  function upNextAlsoHTML(stage) {
-    const al = alongsideOf(stage);
-    if (!al) return "";
-    const st = al.step, s = al.stage, inStage = steps(s);
-    const title = st.kind === "project" ? `Build ${st.title}` : st.title;
-    const open = st.url ? link(st.url, "Open the resource", "btn-secondary") : `<a class="btn-secondary" href="${stageHref(s)}">Open the stage</a>`;
-    return `
-      <div class="upnext-also">
-        <h3 class="upnext-label">${alongsideLabel(s)}</h3>
-        <p class="upnext-also-title">${esc(title)}</p>
-        <p class="upnext-where">${esc(stageName(s))}, ${esc(lcFirst(s.when))}. ${countDone(inStage)} of ${inStage.length} done in this stage.</p>
-        <div class="actions">${open}<button type="button" class="btn-secondary" data-mark="${st.id}">Mark as done</button></div>
-      </div>`;
-  }
-
-  function stageRowHTML(s, nu) {
+  function stageRowHTML(s, nu, selected) {
     const st = stageStatus(s, nu);
     const list = s.optional ? allSteps(s) : steps(s);
-    const res = s.items.filter((i) => !i.optional).length;
-    const bits = [s.when];
-    if (res) bits.push(`${res} ${res === 1 ? "resource" : "resources"}`);
-    if (s.project) bits.push(s.finish ? "1 project in 5 steps" : "1 project");
-    if (s.optional) bits.push("optional");
+    const meta = [s.when];
+    if (s.project && !s.finish) meta.push("1 project");
+    if (s.optional) meta.push("Optional");
+    const alongside = nu && alongsideOf(nu.stage);
+    const flag = st === "current" ? "Next up" : alongside && alongside.stage === s ? alongsideLabel(s) : "";
     return `
-      <li class="srow is-${st}${s.optional ? " is-optional" : ""}">
-        <span class="marker" aria-hidden="true">${esc(s.marker)}</span>
-        <a class="srow-link" href="${stageHref(s)}">
-          <span class="srow-title">${esc(stageName(s))}</span>
-          <span class="srow-meta">${esc(bits.join(", "))}</span>
-          ${st === "current" ? `<span class="here">${routeStarted(s.route) ? "You are here" : "Start here"}</span>` : ""}
-          ${st !== "current" && nu && (alongsideOf(nu.stage) || {}).stage === s ? `<span class="here here-also">${alongsideLabel(s)}</span>` : ""}
-          <span class="sr-only">(${statusWord[st]})</span>
+      <li class="srow is-${st}">
+        <a href="${stageHref(s)}"${selected === s ? ' aria-current="page"' : ""}>
+          <span class="marker" aria-hidden="true">${st === "done" ? icon("check") : s.finish ? icon("flag") : esc(s.marker)}</span>
+          <span class="srow-body">
+            <span class="srow-title">${esc(s.title)}</span>
+            <span class="srow-meta">${esc(meta.join(" · "))}${flag ? ` <strong>${flag}</strong>` : ""}</span>
+          </span>
+          <span class="sr-only">${esc(s.label)}, ${statusWord[st]}</span>
+          <span class="srow-count">${countDone(list)}/${list.length}<span class="sr-only"> steps done</span></span>
+          ${icon("chevron")}
         </a>
-        <span class="srow-count">${countDone(list)} of ${list.length}</span>
       </li>`;
   }
 
@@ -469,30 +407,29 @@
     const R = ROUTES[route];
     const nu = nextUp(route);
     const all = routeSteps(route);
-    const isAgents = route === "agents";
-    const intro = isAgents
-      ? fold("legend", "What do labels like “Learn briefly” mean?", legendHTML())
-      : `<p class="note">This route is a <strong>beginner-friendly spine</strong>: the single most beginner-friendly resource for each concept, in order. Do each stage's project alongside it. Everything else is optional depth, folded away under “Going further” on each stage page.</p>`;
-    const after = isAgents
-      ? fold("optional", `Optional courses: listed, but not required for the 16 weeks (${R.extras.length})`,
-          `<p>${G.agents.optionalIntroHtml}</p><ul class="items">${R.extras.map((it) => itemHTML(it)).join("")}</ul>`) +
-        `<p class="note"><strong>Important:</strong> ${G.agents.importantHtml}</p>
-         <p class="small muted">Last reviewed: ${esc(G.agents.reviewed)}.</p>`
-      : fold("timeline", "Month-by-month timeline", timelineHTML());
+    const guide = route === "agents"
+      ? fold("legend", "Study labels explained", legendHTML()) +
+        fold("optional", `More optional courses (${R.extras.length})`, `<ul class="items">${R.extras.map((it) => itemHTML(it)).join("")}</ul>`)
+      : fold("timeline", "Month-by-month schedule", timelineHTML());
     return `
-      <div class="wrap">
+      <div class="wrap-wide route-page">
         ${routeSwitchHTML(route)}
-        <header class="page-head">
-          <h1>${esc(R.name)}</h1>
-          <p class="lede">${isAgents ? G.agents.goalHtml : esc(R.goal)}</p>
-          <p class="facts">${esc(R.pace)}</p>
-          ${progress(countDone(all), all.length, "steps", `${R.name} progress`)}
+        <header class="route-head">
+          <div><p class="kicker">${icon("clock")}${esc(R.lengthShort)}</p>
+            <h1>${esc(R.name)}</h1>
+            <p>${esc(R.goal)}</p>
+            ${progress(countDone(all), all.length, "steps", R.name)}
+          </div>
+          <img src="assets/${route}.svg" alt="" width="1080" height="410">
         </header>
-        ${upNextHTML(route, nu)}
-        ${intro}
-        <h2 class="list-h">The stages</h2>
-        <ol class="stage-list">${R.stages.map((s) => stageRowHTML(s, nu)).join("")}</ol>
-        ${after}
+        <div class="route-layout">
+          <aside class="next-column">${upNextHTML(route, nu)}<p class="pace">${esc(R.pace)}</p></aside>
+          <div class="path-column">
+            <h2>Learning stages</h2>
+            <ol class="stage-list">${R.stages.map((s) => stageRowHTML(s, nu)).join("")}</ol>
+            ${guide}
+          </div>
+        </div>
       </div>`;
   }
 
@@ -500,39 +437,21 @@
     const T = P.toolkit;
     return `
       <p class="muted">${esc(T.timelineNote)}</p>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table>
-          <thead><tr><th scope="col">Month</th><th scope="col">Weekdays: theory</th><th scope="col">Weekends: build</th><th scope="col">Milestone</th></tr></thead>
+          <thead><tr><th scope="col">Month</th><th scope="col">Weekday study</th><th scope="col">Weekend practice</th><th scope="col">Milestone</th></tr></thead>
           <tbody>${T.timeline.map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
         </table>
       </div>
-      <p><strong>Fast track, if work demands it:</strong> ${G.plan.fastTrackHtml} <span class="muted">(Phases 3, 4, 5, 6 and 9 are stages D, E, F, G and I.)</span></p>
-      <p><strong>An honest caveat:</strong> ${G.plan.caveatHtml}</p>`;
-  }
-
-  // =====================================================================
-  // Stage page
-  // =====================================================================
-  function stageKicker(s) {
-    if (s.route === "agents") return s.phase > 0 && !s.special ? `Phase ${s.phase} of 5, ${s.when}` : `${s.label}, ${s.when}`;
-    if (s.finish) return `Finish line, ${lcFirst(s.when)}`;
-    return `Stage ${s.id} of 10, ${lcFirst(s.when)}, ${s.hours}`;
+      <p class="note">${G.plan.fastTrackHtml}</p>`;
   }
 
   function crossHTML(s) {
-    const o = other(s.route);
-    const O = ROUTES[o];
-    const match = O.stages.filter((x) => x.milestone === s.milestone);
-    let links;
-    if (match.length) links = match.map((x) => `<a href="${stageHref(x)}">${esc(stageName(x))}</a>`).join(", ");
-    else if (s.milestone === "prove") links = '<a href="#/projects">its six projects</a>';
-    else links = `<a href="#/route/agents/r0">Get started</a>, briefly (courses 03 and 04)`;
-    const ms = M.milestones.find((m) => m.id === s.milestone);
-    return `
-      <aside class="cross route-${o}" aria-label="The other route">
-        <p class="cross-title">${esc(ms.name)} in the ${esc(O.name)} route</p>
-        <p>${esc(ROUTES[s.route].crossText)} See ${links}.</p>
-      </aside>`;
+    const id = other(s.route);
+    const match = ROUTES[id].stages.filter((x) => x.milestone === s.milestone);
+    if (!match.length) return "";
+    return `<aside class="cross route-${id}"><strong>${esc(ROUTES[id].name)}</strong> ·
+      ${match.map((x) => `<a href="${stageHref(x)}">${esc(x.title)}</a>`).join(", ")}</aside>`;
   }
 
   function pagerHTML(s) {
@@ -579,7 +498,7 @@
     const n = groups.reduce((k, g) => k + g.items.length, 0);
     if (n) {
       parts.push(fold(`more-${s.id}`, `More resources for this stage (${n})`,
-        `<p class="muted small">These are grouped as start here, core and go deeper. They're optional: dip in when a topic grabs you or you need it at work.</p>` +
+        `<p class="muted small">Choose a reference when you need more detail.</p>` +
         groups.map((g) => `<h3>${esc(g.name)}</h3>${g.noteHtml ? `<p class="muted small">${g.noteHtml}</p>` : ""}<ul class="res-list">${g.items.map(resourceHTML).join("")}</ul>`).join("")));
     }
     if (s.id === "B") {
@@ -598,7 +517,7 @@
     const n = lists.reduce((k, ph) => k + ph.projects.length, 0);
     if (!n) return "";
     const body = lists.map((ph) => `${lists.length > 1 ? `<h3>${esc(M.phaseShort[ph.num])}</h3>` : ""}<ol class="steps">${ph.projects.map((h) => `<li>${h}</li>`).join("")}</ol>`).join("");
-    return fold(`proj-${s.id}`, `All project ideas for this stage (${n})`, body);
+    return fold(`proj-${s.id}`, `More project ideas (${n})`, body);
   }
 
   // On B to D: point to the stage that runs alongside them. (Stage E's own page says so in its content note.)
@@ -607,96 +526,80 @@
     const par = list.find((x) => x.alongside && x.alongside.includes(s.id));
     if (!par) return "";
     const d = countDone(steps(par)), n = steps(par).length;
-    return `<p class="note"><strong>${/weekend/i.test(par.when) ? "On weekends" : "In parallel"}, alongside this stage:</strong> <a href="${stageHref(par)}">${esc(stageName(par))}</a>. ${d} of ${n} done.</p>`;
+    return `<p class="note"><strong>${/weekend/i.test(par.when) ? "On weekends" : "In parallel"}</strong> · <a href="${stageHref(par)}">${esc(stageName(par))}</a>. ${d} of ${n} done.</p>`;
   }
 
   function viewStage(r) {
     const s = stageById(r.route, r.stage);
+    const R = ROUTES[r.route];
     const nu = nextUp(r.route);
-    const al = nu && nu.stage !== s ? alongsideOf(nu.stage) : null;
-    const weekend = al && al.stage === s;
-    const nextId = nu && nu.stage === s ? nu.step.id : weekend ? al.step.id : null;
-    const nextLabel = weekend ? alongsideLabel(s) : routeStarted(r.route) ? "Up next" : "Start here";
     const list = s.optional ? allSteps(s) : steps(s);
-    const head = (lede, extra) => `
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/route/${s.route}">${esc(ROUTES[s.route].name)}</a> <span aria-hidden="true">/</span> <span>${esc(s.label)}</span></nav>
-      <header class="page-head stage-head">
-        <p class="kicker">${esc(stageKicker(s))}${s.optional ? " (optional)" : ""}</p>
-        <h1>${esc(s.title)}</h1>
-        <p class="lede">${lede}</p>
-        ${extra || ""}
-        ${list.length ? progress(countDone(list), list.length, "steps", `${s.label} progress`) : ""}
-      </header>`;
-    const itemsBlock = s.items.length
-      ? `<section aria-labelledby="do-h"><h2 id="do-h">Do these, in order</h2><ul class="items">${s.items.map((it) => itemHTML(it, nextId, nextLabel)).join("")}</ul>
-         ${s.tip ? `<p class="tip">${esc(s.tip.text)} ${link(s.tip.url, esc(s.tip.label))}</p>` : ""}
-         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}</section>`
-      : "";
-
-    if (s.route === "agents") {
-      return `
-        <div class="wrap">
-          ${head(esc(s.intro))}
-          ${itemsBlock}
-          ${fold("legend", "What do the labels mean?", legendHTML())}
-          ${s.project ? `<section aria-labelledby="build-h"><h2 id="build-h">Build</h2>${projectHTML(s.project, { isNext: nextId === s.project.id, where: esc(s.project.when) })}
-            <p class="muted small">One project per phase. Add features rather than endlessly restart.</p></section>` : ""}
-          ${crossHTML(s)}
-          ${pagerHTML(s)}
-        </div>`;
-    }
-
-    if (s.finish) {
-      return `
-        <div class="wrap">
-          ${head(esc(s.why))}
-          <section aria-labelledby="cap-h"><h2 id="cap-h">The five steps</h2><ol class="finish-list">${P.finish.capstone.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
-            ${projectHTML(s.project, { isNext: nextId === s.project.id })}</section>
-          <section aria-labelledby="el-h"><h2 id="el-h">Electives, only if curious</h2>
-            <p>Pick by interest and postpone freely.</p>
-            <ul class="electives">${G.plan.electives.map((e) => `
-              <li><p class="res-title"><strong>${esc(e.topic)}</strong></p><p class="res-meta">${esc(e.why)}</p>
-                <p><span class="muted">Start with:</span> ${e.entryHtml}</p><p><span class="muted">Deeper:</span> ${e.deeperHtml}</p></li>`).join("")}</ul>
-          </section>
-          ${crossHTML(s)}
-          ${pagerHTML(s)}
-        </div>`;
-    }
-
-    const afters = s.phases.map((k) => G.plan.phases[k] && G.plan.phases[k].afterHtml).filter(Boolean);
-    const afterLine = afters.length
-      ? `<p class="after"><strong>After this stage you can</strong> ${afters.map((h, i) => (i < afters.length - 1 ? h.replace(/\.$/, "") : h)).join("; and ")}</p>`
-      : "";
+    const next = list.find((item) => !state.done[item.id]);
+    const lessons = s.items.filter((it) => !it.optional);
+    const extra = s.items.filter((it) => it.optional);
+    const items = (rows) => `<ul class="items">${rows.map((it) => itemHTML(it, next?.id)).join("")}</ul>`;
+    const stages = `<ol class="stage-list">${R.stages.map((stage) => stageRowHTML(stage, nu, s)).join("")}</ol>`;
+    const isPlan = s.route === "foundations";
+    const intro = s.ideas ? fold("ideas", "Key ideas", `<p>${esc(s.model)}</p>
+      <ul class="ideas">${s.ideas.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`) : "";
+    const resources = lessons.length ? `
+      <section><h2>Lessons</h2>
+        ${items(lessons)}
+        ${s.tip ? `<p class="tip">${esc(s.tip.text)} ${link(s.tip.url, esc(s.tip.label))}</p>` : ""}
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
+        ${extra.length ? fold("extra", `Optional lessons (${extra.length})`, items(extra)) : ""}
+      </section>` : "";
+    const build = s.project ? `
+      <section><h2>${s.finish ? "Capstone checklist" : "Project"}</h2>
+        ${s.finish ? `<ol class="finish-list">${P.finish.capstone.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+        ${projectHTML(s.project, { isNext: next?.id === s.project.id })}
+        ${isPlan ? moreProjectsHTML(s) : ""}
+      </section>` : "";
+    const checks = s.check ? `<section><h2>Check your understanding</h2><ul class="checks">
+      ${s.check.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>` : "";
+    const electives = s.finish ? fold("electives", "Optional electives", `
+      <ul class="electives">${G.plan.electives.map((e) => `
+        <li><p><strong>${esc(e.topic)}</strong></p><p class="muted">${esc(e.why)}</p>
+          <p>${e.entryHtml}</p><p>${e.deeperHtml}</p></li>`).join("")}</ul>`) : "";
     return `
-      <div class="wrap">
-        ${head(esc(s.why), afterLine)}
-        <blockquote class="model"><span class="model-label">Mental model</span>${esc(s.model)}</blockquote>
-        <section aria-labelledby="ideas-h"><h2 id="ideas-h">Key ideas</h2><ul class="ideas">${s.ideas.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
-        ${itemsBlock}
-        ${alongsideNoteHTML(s)}
-        ${s.project ? `<section aria-labelledby="build-h"><h2 id="build-h">Build</h2>${projectHTML(s.project, { isNext: nextId === s.project.id, nextLabel })}${moreProjectsHTML(s)}</section>` : ""}
-        <section aria-labelledby="check-h"><h2 id="check-h">You've got it when…</h2><ul class="checks">${s.check.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>
-        ${goingFurtherHTML(s)}
-        ${crossHTML(s)}
-        ${pagerHTML(s)}
+      <div class="wrap-wide study">
+        <nav class="outline" aria-label="Stages">
+          <a class="back" href="#/route/${r.route}">${icon("arrow")}${esc(R.name)}</a>
+          ${stages}
+        </nav>
+        <div class="lesson-page">
+          <div class="mobile-outline">
+            <a class="back" href="#/route/${r.route}">${icon("arrow")}${esc(R.name)}</a>
+            ${fold("outline", "All stages", stages)}
+          </div>
+          <header class="page-head">
+            <p class="kicker">${esc([s.label, s.when, s.hours].filter(Boolean).join(" · "))}</p>
+            <h1>${esc(s.title)}</h1>
+            <p class="lede">${esc(s.intro || s.why)}</p>
+            ${progress(countDone(list), list.length, "steps", s.label)}
+          </header>
+          ${intro}${resources}${build}${checks}${electives}
+          ${isPlan && !s.finish ? alongsideNoteHTML(s) + goingFurtherHTML(s) : ""}
+          ${!isPlan ? fold("legend", "Study labels explained", legendHTML()) : ""}
+          ${crossHTML(s)}
+          ${pagerHTML(s)}
+        </div>
       </div>`;
   }
 
-  // =====================================================================
   // Projects
-  // =====================================================================
+  let projectFilter = "all";
   function viewProjects() {
-    const section = (route, heading, lede) => {
+    const section = (route) => {
       const R = ROUTES[route];
       const withProjects = R.stages.filter((s) => s.project);
-      const ps = withProjects.map((s) => s.project);
+      const ps = withProjects.filter((s) => !s.optional).map((s) => s.project);
       return `
-        <section class="route-${route}" aria-labelledby="pr-${route}">
-          <h2 id="pr-${route}">${esc(R.name)}: ${esc(heading)}</h2>
-          <p class="muted">${lede}</p>
-          ${progress(countDone(ps), ps.length, "projects", `${R.name} projects`)}
+        <section class="route-${route}">
+          <h2>${esc(R.name)}</h2>
+          ${progress(countDone(ps), ps.length, "core projects", R.name)}
           <div class="project-list">${withProjects.map((s) => projectHTML(s.project, {
-            where: `<a href="${stageHref(s)}">${esc(stageName(s))}</a>${s.project.when ? `, ${esc(s.project.when)}` : ""}${s.optional && !/optional/i.test(s.project.when || "") ? " (optional)" : ""}`
+            where: `<a href="${stageHref(s, s.project)}">${esc(stageName(s))}</a>${s.optional ? " (optional)" : ""}`
           })).join("")}</div>
         </section>`;
     };
@@ -704,14 +607,15 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Projects</h1>
-          <p class="lede">Building is where the learning sticks. Each route has its own projects; tick them off here or on their stage pages.</p>
+          <p class="lede">Check off a build here to update its stage.</p>
         </header>
-        ${section("agents", "one project per phase", "Add features rather than endlessly restart. Your project work matters more than badge completion.")}
-        ${section("foundations", "a project in every stage, then a capstone", "Every experiment ends with a written result: a table of numbers plus a paragraph on what surprised you. Each stage page lists more project ideas.")}
+        <div class="filters" role="group" aria-label="Filter projects">
+          ${["all", ...ROUTE_IDS].map((id) => `<button class="chip" data-project="${id}" aria-pressed="${id === projectFilter}">${id === "all" ? "All paths" : esc(ROUTES[id].name)}</button>`).join("")}
+        </div>
+        ${ROUTE_IDS.filter((id) => projectFilter === "all" || id === projectFilter).map(section).join("")}
       </div>`;
   }
 
-  // =====================================================================
   // Concepts
   // =====================================================================
   let selectedNode = "ingress";
@@ -720,23 +624,22 @@
     const I = P.ideas;
     const A = G.agents;
     const nodeBtn = (n) => `<button type="button" class="node" data-node="${n.id}" aria-pressed="false"><span class="node-name">${esc(n.name)}</span>${n.sub ? `<span class="node-sub">${esc(n.sub)}</span>` : ""}</button>`;
-    const toc = [["c-model", "The one mental model"], ["c-harness", "Model + harness"], ["c-anatomy", "Anatomy of an agent"], ["c-code", "The loop in code"], ["c-lives", "Where things live"], ["c-history", "How we got here"], ["c-lasts", "What lasts"]];
+    const toc = [["c-model", "How an LLM works"], ["c-harness", "Model + harness"], ["c-anatomy", "Anatomy of an agent"], ["c-code", "The loop in code"], ["c-lives", "Where things live"], ["c-history", "How we got here"], ["c-lasts", "What lasts"]];
     const riskClass = (r) => (/high/i.test(r) ? "risk-high" : /medium/i.test(r) ? "risk-mid" : "risk-low");
     return `
       <div class="wrap">
         <header class="page-head">
           <h1>Concepts</h1>
-          <p class="lede">The ideas every stage builds on. Read the first section before you start; come back to the rest as the stages reach them.</p>
+          <p class="lede">Explore how a model, its tools and the surrounding software work together.</p>
           <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/concepts" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
         </header>
 
-        <h2 id="c-model">The one mental model</h2>
+        <h2 id="c-model">How an LLM works</h2>
         <p class="core">${esc(I.core)}</p>
-        <p class="muted">Five consequences you'll keep coming back to:</p>
         <ul class="leads">${I.consequences.map((c) => `<li><strong>${esc(c[0])}</strong> ${esc(c[1])}</li>`).join("")}</ul>
 
         <h2 id="c-harness">Agent = model + harness</h2>
-        <p>When a coding agent feels smart, much of that comes from the harness around the model. Karpathy's “LLM OS” analogy:</p>
+        <p>The harness runs the agent. In Andrej Karpathy’s operating system analogy, each part has a familiar counterpart.</p>
         <dl class="pairs">${I.llmOs.map((p) => `<dt>${esc(p[0])}</dt><dd>is ${esc(p[1])}</dd>`).join("")}</dl>
 
         <h2 id="c-anatomy">Anatomy of an agent</h2>
@@ -756,33 +659,33 @@
           `<p class="muted">${G.plan.walkKeyHtml}</p><ol class="steps walk">${G.plan.walk.map((h) => `<li>${h}</li>`).join("")}</ol><p>${G.plan.walkLessonHtml}</p>`)}
 
         <h2 id="c-code">The whole loop in code</h2>
-        <p>Everything else in agent engineering elaborates these lines.</p>
-        <pre class="code"><code>${esc(I.loopCode)}</code></pre>
+        <p>This pseudocode shows where to check permissions, stop a run and recover from errors.</p>
+        <pre class="code" tabindex="0"><code>${esc(I.loopCode)}</code></pre>
         <dl class="pairs">${I.loopMap.map((p) => `<dt><code>${esc(p[0])}</code></dt><dd>${esc(p[1])}</dd>`).join("")}</dl>
 
         <h2 id="c-lives">Where does it actually live?</h2>
         <dl class="lives">${I.lives.map((p) => `<div><dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd></div>`).join("")}</dl>
 
         <h2 id="c-history">How we got here</h2>
-        <p>Each step solved one problem and created the next.</p>
+        <p>Explore the trade-offs behind each design.</p>
         ${fold("evolution", "Show the 16 steps from rules to agents",
           `<ol class="evo">${I.evolution.map((e) => `<li><strong>${esc(e[0])}</strong><span>${esc(e[1])}</span><span class="then">New problem: ${esc(e[2])}</span></li>`).join("")}</ol>
-           <p class="small muted">Workflows actually came before agents. Teams usually learn to step back to more constrained designs after building agents, so treat “workflow vs agent” as a dial, not a ladder.</p>`)}
+           <p class="small muted">Many systems mix fixed workflows with model-directed decisions.</p>`)}
 
         <h2 id="c-lasts">What lasts, and what changes</h2>
         <p>Frameworks and products change quickly; the concepts underneath them mostly don't. Spend most of your time on what lasts.</p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table class="risk">
             <thead><tr><th scope="col">Skill or technology</th><th scope="col">Risk of going out of date</th><th scope="col">Recommendation</th></tr></thead>
             <tbody>${A.future.map((f) => `<tr><td>${esc(f.skill)}</td><td><span class="risk-tag ${riskClass(f.risk)}">${esc(f.risk)}</span></td><td>${f.recHtml}</td></tr>`).join("")}</tbody>
           </table>
         </div>
         <p class="small muted">${A.futureNoteHtml}</p>
-        <h3>Hype check</h3>
+        <h3>How to assess a new tool</h3>
         <div class="hype">
-          <div><h4>Durable and essential</h4><ul>${P.toolkit.hype.durable.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          <div><h4>Useful but overhyped</h4><ul>${P.toolkit.hype.overhyped.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          <div><h4>Mostly noise</h4><ul>${P.toolkit.hype.noise.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div><h4>Keep practising</h4><ul>${P.toolkit.hype.durable.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div><h4>Test on your task</h4><ul>${P.toolkit.hype.overhyped.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+          <div><h4>Question the evidence</h4><ul>${P.toolkit.hype.noise.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
         </div>
         <p class="note">${esc(P.toolkit.hypeNote)}</p>
       </div>`;
@@ -818,31 +721,31 @@
   // =====================================================================
   // Library
   // =====================================================================
-  const LIB_KINDS = [["all", "Everything"], ["agents", "16-week route"], ["foundations", "15-month route"], ["more", "More reading"], ["optional", "Optional courses"], ["papers", "Papers"], ["current", "Stay current"]];
+  const LIB_KINDS = [["all", "All"], ["agents", "16 weeks"], ["foundations", "15 months"], ["more", "Further reading"], ["optional", "Optional"], ["papers", "Papers"], ["current", "Stay current"]];
   const LIB_GROUPS = M.milestones.map((m) => [m.id, m.name]).concat([
     ["electives", "Expert and research electives"], ["optional", "Optional and catalog courses"], ["catalogs", "Official course catalogs"],
-    ["shelf", "The core shelf: if you only use ten resources"], ["papers", "Papers, in reading order"], ["current", "Staying current"]
+    ["shelf", "Core references"], ["papers", "Papers, in reading order"], ["current", "Staying current"]
   ]);
   const lib = { q: "", kind: "all", entries: null };
 
   function libraryEntries() {
     const out = [];
     const seen = new Set();
-    const where = (s, extra) => `<a href="${stageHref(s)}">${esc(ROUTES[s.route].name)}, ${esc(s.label)}</a>${extra || ""}`;
+    const where = (s, extra, item) => `<a href="${stageHref(s, item)}">${esc(ROUTES[s.route].name)}, ${esc(s.label)}</a>${extra || ""}`;
     const text = (parts) => parts.filter(Boolean).join(" ").toLowerCase();
     ROUTE_IDS.forEach((rid) => ROUTES[rid].stages.forEach((s) => s.items.forEach((it) => {
       if (it.url) seen.add(it.url);
       (it.links || []).forEach((l) => seen.add(Array.isArray(l) ? l[1] : l.url));
       out.push({
-        group: s.milestone, kind: rid, titleHtml: itemTitleHTML(it),
-        metaHtml: where(s, it.kind === "course" ? ` ${actionPill(it)}` : `, ${esc(spineMeta(it))}${it.optional ? ` ${optionalPill}` : ""}`),
+        group: s.milestone, kind: rid, optional: s.optional || it.optional, titleHtml: itemTitleHTML(it),
+        metaHtml: where(s, it.kind === "course" ? ` · ${esc([it.provider || it.when, it.cost].filter(Boolean).join(" · "))}` : ` · ${esc(spineMeta(it))}`, it) + (s.optional || it.optional ? ` ${optionalPill}` : ""),
         search: text([it.title, it.provider, it.by, it.topics, it.note, it.type, it.links && it.links.map((l) => (Array.isArray(l) ? l[0] : l.text)).join(" ")])
       });
     })));
     ROUTES.agents.extras.forEach((it) => out.push({
       group: "optional", kind: "optional", titleHtml: itemTitleHTML(it),
-      metaHtml: `${esc(it.provider ? `${it.provider}, ` : "")}${esc(it.when)} ${actionPill(it)}<span class="lib-desc">${esc(it.topics)}</span>`,
-      search: text([it.title, it.provider, it.topics, it.recHtml])
+      metaHtml: `${esc(it.provider ? `${it.provider}, ` : "")}${esc(it.when)}<span class="lib-desc">${esc(it.topics)}</span>`,
+      search: text([it.title, it.provider, it.topics])
     }));
     G.agents.catalogs.forEach((c) => out.push({
       group: "catalogs", kind: "optional", titleHtml: `<strong>${esc(c.name)}</strong>: ${c.linkHtml}`, metaHtml: `<span class="lib-desc">${c.notesHtml}</span>`, search: c.text.toLowerCase()
@@ -884,11 +787,11 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Library</h1>
-          <p class="lede">Every resource from both roadmaps in one place, grouped by milestone. Your route already tells you what to do next; use this when you're looking for something specific.</p>
+          <p class="lede">Search both paths by topic, resource or author.</p>
         </header>
         <div class="lib-tools">
           <label class="lib-search"><span class="sr-only">Search the library</span>
-            <input type="search" id="lib-q" value="${esc(lib.q)}" placeholder="Search, for example RAG, Karpathy or MCP" autocomplete="off">
+            <input type="search" id="lib-q" value="${esc(lib.q)}" placeholder="Search for RAG, Karpathy, MCP…" autocomplete="off">
           </label>
           <div class="filters" role="group" aria-label="Show">
             ${LIB_KINDS.map((k) => `<button type="button" class="chip" data-kind="${k[0]}" aria-pressed="${lib.kind === k[0]}">${k[1]}</button>`).join("")}
@@ -904,18 +807,18 @@
     if (!box) return;
     const words = lib.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const active = words.length > 0 || lib.kind !== "all";
-    const hits = lib.entries.filter((e) => (lib.kind === "all" || e.kind === lib.kind) && words.every((w) => e.search.includes(w)));
+    const hits = lib.entries.filter((e) => (lib.kind === "all" || e.kind === lib.kind || (lib.kind === "optional" && e.optional)) && words.every((w) => e.search.includes(w)));
     const groups = LIB_GROUPS.map(([id, name]) => [id, name, hits.filter((e) => e.group === id)]).filter((g) => g[2].length);
     $("#lib-count").textContent = active
       ? `${hits.length} of ${lib.entries.length} resources match.`
-      : `${lib.entries.length} resources in ${groups.length} groups. Open a group, or search.`;
+      : `${lib.entries.length} resources in ${groups.length} groups.`;
     box.innerHTML = hits.length
       ? groups.map(([id, name, list]) => `
           <details class="lib-group" data-fold="lib-${id}"${active ? " open" : ""}>
             <summary><span>${esc(name)}</span><span class="count">${list.length}</span></summary>
-            <ul class="lib-list">${list.map((e) => `<li><p class="lib-title">${e.titleHtml}</p>${e.metaHtml ? `<p class="lib-meta">${e.metaHtml}</p>` : ""}</li>`).join("")}</ul>
+            <ul class="lib-list">${list.map((e) => `<li><p class="lib-title">${e.titleHtml}</p>${e.metaHtml ? `<div class="lib-meta">${e.metaHtml}</div>` : ""}</li>`).join("")}</ul>
           </details>`).join("")
-      : `<p class="empty">Nothing matches “${esc(lib.q.trim())}”${lib.kind !== "all" ? " in this filter" : ""}. Try a shorter word${lib.kind !== "all" ? ", or choose Everything" : ""}.</p>`;
+      : `<p class="empty">Nothing matches “${esc(lib.q.trim())}”${lib.kind !== "all" ? " in this filter" : ""}. Try a shorter word${lib.kind !== "all" ? ", or choose All" : ""}.</p>`;
   }
 
   // =====================================================================
@@ -935,8 +838,7 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Skills checklist</h1>
-          <p class="lede">Tick an item only when you can demonstrate it: built, measured, or explained without notes. Reading about it doesn't count.</p>
-          <p class="muted">Solid AI engineer: every Must item. Agent architect: every Must and Should item, plus the capstone. Advanced is senior or specialist; Expert is the research track.</p>
+          <p class="lede">Check off skills you can demonstrate or explain without notes. Start with the Must filter.</p>
         </header>
         <ul class="levels">${levelRows}</ul>
         <div class="filters" role="group" aria-label="Show items by level">
@@ -957,9 +859,9 @@
         }).join("")}
         ${fold("topics", "Topic map: what to learn, and how deep",
           `<p class="muted small">Depth: Must, Should, Advanced or Expert. Type: F is foundations every AI engineer should understand, A is specific to LLM apps and agents, R is research level and can wait.</p>
-           <div class="table-wrap"><table><thead><tr><th scope="col">Topic</th><th scope="col">Depth</th><th scope="col">Type</th></tr></thead>
+           <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Topic</th><th scope="col">Depth</th><th scope="col">Type</th></tr></thead>
            <tbody>${G.plan.topicMap.map((t) => `<tr><td>${t.topicHtml}</td><td>${esc(t.depth)}</td><td>${esc(t.type)}</td></tr>`).join("")}</tbody></table></div>
-           <p class="small">Security, evals and observability are Must, not production extras. Most real agent failures happen there.</p>`)}
+`)}
       </div>`;
   }
   function R_checklist() { return P.checklist.flatMap((g) => g.items); }
@@ -974,7 +876,7 @@
       <div class="wrap">
         <header class="page-head">
           <h1>Toolkit</h1>
-          <p class="lede">Habits and questions to reach for while you study, and for judging any agent design later.</p>
+          <p class="lede">Study habits, prompts and questions for reviewing an agent design.</p>
           <ul class="jump" aria-label="On this page">${toc.map((t) => `<li><a href="#/toolkit" data-scroll="${t[0]}">${t[1]}</a></li>`).join("")}</ul>
         </header>
 
@@ -982,16 +884,16 @@
         <ul class="leads">${T.habits.map((h) => `<li><strong>${esc(h[0])}</strong> ${esc(h[1])}</li>`).join("")}</ul>
 
         <h2 id="tk-strategy">Long-term learning strategy</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0">
           <table>
             <thead><tr><th scope="col">When</th><th scope="col">Activity</th><th scope="col">Rule</th></tr></thead>
             <tbody>${G.agents.strategy.map((s) => `<tr><td>${esc(s.cadence)}</td><td>${esc(s.activity)}</td><td>${esc(s.rule)}</td></tr>`).join("")}</tbody>
           </table>
         </div>
-        <p class="note"><strong>Golden rule:</strong> ${G.agents.goldenRuleHtml}</p>
+        <p class="note">${G.agents.goldenRuleHtml}</p>
 
         <h2 id="tk-prompts">Ask AI to teach you</h2>
-        <p>Use AI as a tutor, not a ghostwriter. Prompts that speed up understanding:</p>
+        <p>Copy a prompt and adapt it to the topic you’re studying.</p>
         <ul class="prompts">${T.prompts.map((p) => `<li><q>${esc(p)}</q><button type="button" class="copy" data-copy="${esc(p)}">Copy</button></li>`).join("")}</ul>
         <p class="note">${esc(T.promptsNote)}</p>
 
@@ -1044,10 +946,10 @@
   function parseHash() {
     let h = location.hash;
     if (LEGACY[h]) { history.replaceState(null, "", LEGACY[h]); h = LEGACY[h]; }
-    const [view, a, b] = h.replace(/^#\/?/, "").split("/").filter(Boolean);
+    const [view, a, b, item] = h.replace(/^#\/?/, "").split("/").filter(Boolean);
     if (!view) return { view: "home" };
-    if (view === "route" && ROUTES[a]) return b && stageById(a, b) ? { view: "stage", route: a, stage: b } : { view: "route", route: a };
-    if (VIEWS[view] && view !== "route" && view !== "stage") return { view };
+    if (view === "route" && ROUTE_IDS.includes(a)) return b && stageById(a, b) ? { view: "stage", route: a, stage: b, item } : { view: "route", route: a };
+    if (Object.hasOwn(VIEWS, view) && view !== "route" && view !== "stage") return { view };
     return { view: "home" };
   }
 
@@ -1057,6 +959,21 @@
     if (r.view === "route") return `${ROUTES[r.route].name} route | ${base}`;
     if (r.view === "home") return base;
     return `${$(`[data-nav="${r.view}"]`).textContent} | ${base}`;
+  }
+
+  function revealItem(encoded) {
+    const box = $$("input[data-id]", $("#main")).find((el) => encodeURIComponent(el.dataset.id) === encoded);
+    if (!box) return;
+    const fold = box.closest("details");
+    if (fold) fold.open = true;
+    const row = box.closest(".item, .project");
+    const bounds = row.getBoundingClientRect();
+    if (bounds.top < 90 || bounds.bottom > window.innerHeight) {
+      row.scrollIntoView({ block: "center" });
+    }
+    row.setAttribute("tabindex", "-1");
+    row.focus({ preventScroll: true });
+    row.classList.add("located");
   }
 
   let current = null;
@@ -1082,38 +999,143 @@
     $('[data-nav="route"]').setAttribute("href", `#/route/${defaultRoute()}`);
     document.title = titleFor(r);
 
+    if (changed) hideToast();
     if (changed && !o.initial && !o.keep) {
       window.scrollTo(0, 0);
       const h1 = $("h1", main);
       if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
     }
+    if (changed && r.item) revealItem(r.item);
+    if (changed && r.view === "stage") {
+      const nav = $(".outline");
+      const selected = $("a[aria-current]", nav);
+      if (selected && nav.scrollHeight > nav.clientHeight) {
+        nav.scrollTop = selected.getBoundingClientRect().top - nav.getBoundingClientRect().top - nav.clientHeight / 2;
+      }
+    }
   }
 
   // Re-render in place after a tick: keep scroll position, open folds and focus.
-  function rerender(opts) {
+  function rerender() {
     const y = window.scrollY;
     const active = document.activeElement;
     const focusId = active && active.dataset ? active.dataset.id : null;
+    const outlineScroll = $(".outline")?.scrollTop;
     const wasInUpNext = active && active.closest && active.closest(".upnext");
-    const open = $$("details[data-fold]").filter((d) => d.open).map((d) => d.dataset.fold);
+    const open = new Map($$("details[data-fold]").map((d) => [d.dataset.fold, d.open]));
     render({ keep: true });
-    open.forEach((k) => { const d = $(`details[data-fold="${k}"]`); if (d) d.open = true; });
+    $$("details[data-fold]").forEach((d) => { if (open.has(d.dataset.fold)) d.open = open.get(d.dataset.fold); });
+    if (outlineScroll) $(".outline").scrollTop = outlineScroll;
     window.scrollTo(0, y);
     if (wasInUpNext) { const b = $(".upnext .btn, .upnext button, .upnext a"); if (b) b.focus({ preventScroll: true }); }
     else if (focusId) { const el = $(`[data-id="${focusId}"]`); if (el) el.focus({ preventScroll: true }); }
-    if (opts && opts.fresh && !reduceMotion) { const u = $(".upnext"); if (u) u.classList.add("is-fresh"); }
   }
 
   function markDone(id) {
     const step = findStep(id);
     setDone(id, true);
-    rerender({ fresh: true });
+    rerender();
     toast(`Marked “${step ? step.title : id}” as done.`, () => { setDone(id, false); rerender(); });
   }
 
+  function wireHeader() {
+    const menu = $("#menu-btn");
+    const closeMenu = () => menu.setAttribute("aria-expanded", "false");
+    menu.onclick = () => {
+      const expanded = menu.getAttribute("aria-expanded") !== "true";
+      menu.setAttribute("aria-expanded", String(expanded));
+      if (expanded) $("#nav a").focus();
+    };
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) closeMenu(); });
+    document.addEventListener("focusin", (e) => { if (!e.target.closest(".topbar")) closeMenu(); });
+
+    const theme = $("#theme-btn");
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    function syncTheme() {
+      const dark = prefs.theme ? prefs.theme === "dark" : system.matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      theme.setAttribute("aria-pressed", String(dark));
+      theme.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    }
+    syncTheme();
+    system.addEventListener("change", syncTheme);
+    theme.onclick = () => {
+      prefs.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      syncTheme();
+      store(PREFS_KEY, prefs);
+    };
+
+    const dialog = $("#search-dialog"), query = $("#quick-search"), results = $("#quick-results");
+    const choices = ROUTE_IDS.flatMap((id) => ROUTES[id].stages.flatMap((s) => {
+      const path = ROUTES[id].name + " · " + s.label;
+      return [{ title: s.title, path, href: stageHref(s) },
+        ...allSteps(s).map((item) => ({ title: item.title, path, href: stageHref(s, item),
+          description: [item.provider, item.by, item.topics, item.kind === "project" ? "Project" : ""].join(" ") }))];
+    }));
+    function suggest() {
+      const q = query.value.trim();
+      const words = q.toLowerCase().split(/\s+/);
+      const matches = q ? choices.filter((c) => {
+        const full = [c.title, c.path, c.description].join(" ").toLowerCase();
+        return words.every((w) => full.includes(w));
+      }).sort((a, b) => Number(b.title.toLowerCase().includes(q.toLowerCase())) -
+          Number(a.title.toLowerCase().includes(q.toLowerCase()))).slice(0, 7) : choices.filter((c) => !c.description && c.href.startsWith(`#/route/${defaultRoute()}/`)).slice(0, 5);
+      results.innerHTML = matches.map((c) => `
+        <a href="${c.href}"><strong>${esc(c.title)}</strong><span>${esc(c.path)}</span></a>`).join("") +
+        `<a href="#/library" data-library>Search the full library${q ? ` for “${esc(q)}”` : ""} ${icon("arrow")}</a>`;
+    }
+    function openSearch() {
+      closeMenu();
+      query.value = "";
+      suggest();
+      dialog.showModal();
+      query.focus();
+    }
+    $("#search-btn").onclick = openSearch;
+    $("#close-search").onclick = () => dialog.close();
+    query.oninput = suggest;
+    results.onclick = (e) => {
+      const a = e.target.closest("a");
+      if (!a) return;
+      dialog.close();
+      if (a.hash === location.hash && parseHash().item) revealItem(parseHash().item);
+      if (a.hasAttribute("data-library")) {
+        lib.q = query.value.trim();
+        lib.kind = "all";
+        if (location.hash === "#/library") { render(); $("#lib-q").focus(); }
+      }
+    };
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+        closeMenu(); menu.focus();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (!dialog.open) openSearch();
+      }
+      if (!dialog.open) return;
+      if (e.key === "Enter" && e.target === query) { e.preventDefault(); $("a", results).click(); }
+      if (["ArrowUp", "ArrowDown"].includes(e.key)) {
+        e.preventDefault();
+        const opts = [query, ...$$("a", results)];
+        opts[(opts.indexOf(document.activeElement) + (e.key === "ArrowUp" ? -1 : 1) + opts.length) % opts.length].focus();
+      }
+    });
+  }
+
   function wire() {
+    wireHeader();
+    document.fonts.ready.then(placeRail);
     const main = $("#main");
     main.addEventListener("click", (e) => {
+      const project = e.target.closest("[data-project]");
+      if (project) {
+        projectFilter = project.dataset.project;
+        rerender();
+        $(`[data-project="${projectFilter}"]`).focus({ preventScroll: true });
+        return;
+      }
       const mark = e.target.closest("[data-mark]");
       if (mark) { markDone(mark.dataset.mark); return; }
       const node = e.target.closest("[data-node]");
@@ -1145,14 +1167,20 @@
     main.addEventListener("change", (e) => {
       const cb = e.target.closest("input[type=checkbox][data-id]");
       if (!cb) return;
+      const r = parseHash();
+      const s = r.view === "stage" && stageById(r.route, r.stage);
+      const list = s && (s.optional ? allSteps(s) : steps(s));
       setDone(cb.dataset.id, cb.checked);
       rerender();
+      if (cb.checked && list && list.some((x) => x.id === cb.dataset.id) && countDone(list) === list.length) {
+        toast(nextUp(r.route) ? "Stage complete!" : "Path complete! Review your projects and skills.");
+      }
     });
     main.addEventListener("input", (e) => {
       if (e.target.id === "lib-q") { lib.q = e.target.value; renderLibraryResults(); }
     });
 
-    $("#reviewed-note").textContent = `The 16-week route was last reviewed on ${G.agents.reviewed}. `;
+    $("#reviewed-note").textContent = `Curriculum reviewed ${G.agents.reviewed}.`;
     $(".skip-link").addEventListener("click", (e) => {
       e.preventDefault();
       const h1 = $("#main h1");
@@ -1179,8 +1207,8 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (!data || typeof data.done !== "object" || Array.isArray(data.done)) throw new Error("no progress");
-          if (!confirm("Replace your current ticks with the ones in this file?")) return;
+          if (!data || !data.done || typeof data.done !== "object" || Array.isArray(data.done)) throw new Error("no progress");
+          if (!confirm("Replace your current progress with this backup?")) return;
           state.done = {};
           Object.keys(data.done).forEach((k) => { if (data.done[k] === true) state.done[k] = true; });
           save(); rerender();

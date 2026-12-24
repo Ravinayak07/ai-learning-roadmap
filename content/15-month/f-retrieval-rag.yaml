@@ -3,19 +3,19 @@
 # Step ids (F1, F2, ...) are progress ids: never reuse or renumber one. See CONTRIBUTING.md.
 
 id: F
-title: Retrieval (RAG)
+title: Retrieval and grounded answers
 phase: Phase 5
 when: Month 5
-hours: about 7 hours
+hours: about 4 hours
 milestone: rag
-why: A model only knows its frozen training data and whatever you put in its context. Retrieval is how private and fresh knowledge gets in, and it's the read path of agent memory.
-model: "RAG is a search engine whose user is an LLM. Search quality caps answer quality: the model can't use what retrieval didn't return."
+why: Find evidence in an authorized collection, then check whether the answer uses it correctly.
+model: Retrieval-augmented generation (RAG) combines search with generation. Test the search results and the final answer separately.
 ideas:
   - Ingestion (parse, clean, chunk, add metadata, embed, index) is where most of the quality comes from.
-  - BM25 keyword search is still extremely strong. Hybrid search (BM25 plus vectors) with a reranker usually wins.
+  - Compare keyword search (BM25), dense vectors, hybrid search and reranking on the same questions.
   - Measure retrieval separately from generation, using recall@k on your own questions.
   - Enforce permissions in the retrieval query using the user's identity, never through the prompt.
-  - A vector database isn't mandatory. Coding agents mostly search with grep.
+  - Start with a simple search baseline. Add an index when scale or latency calls for it.
 steps:
   - id: F1
     title: "Embeddings: what they are and why they matter"
@@ -44,6 +44,13 @@ steps:
     url: https://www.anthropic.com/research/contextual-retrieval
     type: Article
     time: 30 min
+  - id: F6
+    title: Retrieve and rerank
+    by: Sentence Transformers
+    url: https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html
+    type: Tutorial
+    time: 90 min
+    note: Run the example and compare the top five results before and after reranking.
   - id: F5
     title: AI Engineering, chapter 6
     by: Chip Huyen
@@ -51,42 +58,29 @@ steps:
     type: Book
     time: 4 hrs
     cost: Paid book
+    optional: true
 project:
-  title: The retrieval table
-  text: Take a corpus you know (200+ documents). Hand-write 50–100 question, answer and source-chunk triples. Measure recall@5 for BM25, dense, hybrid, and hybrid with a reranker. This one project teaches more than ten tutorials.
+  title: Search quality benchmark
+  text: Label source passages for 30 questions. Compare recall@5 for keyword, dense, hybrid and reranked results. Test citations, restricted documents and questions with no answer.
 check:
   - You can tell in under five minutes whether a bad answer was a retrieval failure or a generation failure.
-  - You can explain HNSW's recall vs latency knob.
+  - You can explain the quality and latency trade-off of reranking.
   - You can argue convincingly against RAG when it isn't needed.
 skip: Comparing 15 vector databases, writing your own ANN library, the “X-RAG paper of the week”, GraphRAG until a real problem needs it.
 going_further:
   - phase: 5
-    after_this_stage: build a production-grade Q&A system over a real corpus with citations and measured retrieval quality, and tell whether a failure came from retrieval or generation.
     project_ideas:
-      - |-
-        **The retrieval table.** Take a corpus you know (200+ documents). Hand-write 50–100 question → answer → source-chunk triples. Measure recall@5 for:
-        - BM25
-        - dense
-        - hybrid
-        - hybrid + rerank
-        Repeat across three chunking strategies. *This project teaches more than ten tutorials.*
       - Brute-force kNN vs HNSW on 100k–1M vectors. Plot recall against latency as you sweep `efSearch`.
       - "**Failure hunt:** queries with exact product codes, negation, multi-hop reasoning and time-sensitivity. Document which retriever fails where."
       - Turn it into agentic RAG with `search(query, filters)` as a tool. Compare accuracy, cost and latency on the same eval set.
       - On a small corpus, **long context vs RAG**, with and without prompt caching.
     misconceptions:
-      - |-
-        "RAG = vector database."
-      - |-
-        "Embeddings understand meaning perfectly." They fail on IDs, numbers and negation.
-      - |-
-        "Bigger chunks are better."
-      - |-
-        "Long context killed RAG." Cost, latency, context rot, access control and corpus size say otherwise.
-      - |-
-        "RAG eliminates hallucination."
-      - |-
-        "Pick the vector DB first." pgvector is enough for most workloads up to many millions of vectors.
+      - "\"RAG = vector database.\""
+      - "\"Embeddings understand meaning perfectly.\" They fail on IDs, numbers and negation."
+      - "\"Bigger chunks are better.\""
+      - "\"Long context killed RAG.\" Cost, latency, context rot, access control and corpus size say otherwise."
+      - "\"RAG eliminates hallucination.\""
+      - "\"Pick the vector database first.\" Benchmark your existing search system against your requirements."
     more_resources:
       - group: Start here
         resources:
@@ -182,13 +176,6 @@ going_further:
             why: How to improve RAG systematically with evals and query segmentation.
       - group: Go deeper
         resources:
-          - name: Introduction to Information Retrieval (free book)
-            url: https://nlp.stanford.edu/IR-book/
-            meta:
-              - Book
-              - Intermediate
-              - Free
-            why: Chapters 1 (inverted index), 6 (scoring, TF-IDF) and 8 (evaluation).
           - name: MTEB leaderboard
             url: https://huggingface.co/spaces/mteb/leaderboard
             meta:
@@ -208,4 +195,3 @@ going_further:
               - Advanced
               - Free
             why: When you need corpus-wide "global" questions answered.
-          - title: "**Papers:** [RAG (Lewis et al., 2020)](https://arxiv.org/abs/2005.11401), [HNSW](https://arxiv.org/abs/1603.09320), [ColBERT](https://arxiv.org/abs/2004.12832), [GraphRAG](https://arxiv.org/abs/2404.16130)."

@@ -6,13 +6,13 @@ id: G
 title: Agents
 phase: Phase 6 (the core)
 when: Months 6–7
-hours: about 15 hours
+hours: about 11 hours
 milestone: agents
-why: "The heart of the roadmap: how an agent actually runs, and where the real engineering lives."
-model: An agent is a while-loop around a stateless LLM. The model chooses the next action; the harness owns state, context, execution, safety and stopping. The model proposes, the harness disposes.
+why: Build an agent loop and trace the decisions that make it succeed or fail.
+model: The model proposes an action. The surrounding software, called the harness, manages state, tools, permissions, budgets and stopping.
 ideas:
-  - Who decides the control flow? If you can draw the flowchart before the request arrives, build a workflow, not an agent.
-  - "The loop itself is about 30 lines. The engineering is in what it calls: context building, tools, policy, checkpoints and stop conditions."
+  - Use fixed steps for a predictable task. Let a model choose an action when the next step depends on new evidence.
+  - Scope memory to the right user. Track its source, expiry and how someone can correct or delete it.
   - "Context engineering is the central skill: write notes outside the window, select just in time, compress history, isolate work in sub-agents."
   - "Memory comes in kinds: working (the context), episodic (what happened), semantic (facts) and procedural (skills and prompts)."
   - Tools are the agent's interface. Keep them few and task-shaped, with clear descriptions and errors the model can act on.
@@ -32,17 +32,19 @@ steps:
     type: Article
     time: 30 min
   - id: G3
-    title: A Visual Guide to LLM Agents, again
+    title: A Visual Guide to LLM Agents
     by: Maarten Grootendorst
     url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
     type: Article
     time: 1 hr
+    optional: true
   - id: G4
     title: AI Agents Course, Unit 1
     by: Hugging Face
     url: https://huggingface.co/learn/agents-course
     type: Course
     time: 4 hrs
+    optional: true
   - id: G5
     title: Context and tools
     by: Anthropic
@@ -73,28 +75,19 @@ steps:
     url: https://github.com/SWE-agent/mini-swe-agent
     type: Code
     time: 2 hrs
-note: "Type this stage's project yourself. After it, use coding agents freely: by then you can review what they write, which is the whole point."
+note: Start with one tool and a fixed set of tests. Expand only when you can explain the trace.
 project:
   title: The framework-free agent
-  text: "The most important project in the roadmap. A CLI coding agent that fixes simple bugs in a small repo with failing tests. Tools: read_file, edit_file, run_command (in Docker) and grep. Add a step limit, cost tracking, JSONL traces, errors returned as observations, and an approval gate on writes and commands."
+  text: Build a command-line assistant for a toy repository with failing tests. Allow reads, require approval for edits and run only approved tests in isolation. Log redacted tool results, step counts and cost.
 check:
-  - You can write a working agent loop from memory in under an hour, in any language, against any provider.
+  - You can write a bounded agent loop and explain each stop condition.
   - "You can look at a failed trace and name the root cause: context, tool design, model capability or a harness bug."
   - You can defend “workflow or agent?” with cost, latency and reliability arguments.
   - You can say exactly what's in the context window at step 7 of your agent.
 skip: Tree of Thoughts and MCTS agents, cognitive-architecture philosophy, AutoGPT and BabyAGI, framework abstractions.
 going_further:
   - phase: 6
-    after_this_stage: build a working agent from scratch in any language with any provider; explain every line of its context window at any step; and debug a failed run from its trace.
     project_ideas:
-      - |-
-        **The framework-free agent, the most important project in this roadmap.** Target: it fixes simple bugs in a small repo with failing tests. It should have:
-        - a CLI coding agent;
-        - tools: `read_file`, `edit_file` (string replace), `run_command` in Docker, `grep`;
-        - max steps and cost tracking;
-        - JSONL traces;
-        - errors returned as observations;
-        - an approval gate on writes and commands.
       - |-
         **Context ablations** on that agent:
         - no compaction vs compaction at 50% of the window vs clearing tool results;
@@ -110,20 +103,13 @@ going_further:
       - "**Reflection with and without a verifier:** self-critique alone vs critique with test results."
       - "**Failure injection:** 20% random tool errors, timeouts and garbage output. Measure recovery, then add loop detection."
     misconceptions:
-      - |-
-        "Autonomous means less engineering." It means more.
-      - |-
-        "ReAct is something you install."
-      - |-
-        "Reflection makes agents self-improving." Only with real feedback.
-      - |-
-        "More autonomy is better." Autonomy is a *cost* you pay for flexibility.
-      - |-
-        "Planning is a separate module." It's usually a prompt plus a todo list in state.
-      - |-
-        "Memory = vector DB."
-      - |-
-        "Agent failures are model failures." Most are context or tool-design failures.
+      - "\"Autonomous means less engineering.\" It means more."
+      - "\"ReAct is something you install.\""
+      - "\"Reflection makes agents self-improving.\" Only with real feedback."
+      - "\"More autonomy is better.\" Autonomy is a *cost* you pay for flexibility."
+      - "\"Planning is a separate module.\" It's usually a prompt plus a todo list in state."
+      - "\"Memory = vector DB.\""
+      - "\"Agent failures are model failures.\" Inspect the context, tools and application logic as well."
     more_resources:
       - group: Start here
         resources:
@@ -142,7 +128,7 @@ going_further:
               - Beginner
               - Free
               - 30 min
-            why: Workflows vs agents, and the five workflow patterns with diagrams. **Read it three times** during this phase.
+            why: Workflows vs agents, and the five workflow patterns with diagrams.
           - name: Maarten Grootendorst — A Visual Guide to LLM Agents
             url: https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-llm-agents
             meta:
@@ -173,8 +159,7 @@ going_further:
               - Beginner
               - Free
             why: Short lessons on agentic design patterns, tool use, agentic RAG, planning, multi-agent and trustworthy agents.
-          - title: |-
-              **Simon Willison — [on the definition of "agent"](https://simonwillison.net/2025/Sep/18/agents/)** and **[Designing agentic loops](https://simonwillison.net/2025/Sep/30/designing-agentic-loops/)**
+          - title: "**Simon Willison — [on the definition of \"agent\"](https://simonwillison.net/2025/Sep/18/agents/)** and **[Designing agentic loops](https://simonwillison.net/2025/Sep/30/designing-agentic-loops/)**"
             meta:
               - Articles
               - Beginner
@@ -190,7 +175,7 @@ going_further:
               - Intermediate
               - Free
               - 45 min
-            why: "**The key read for 6.4.** Compaction, note-taking, just-in-time retrieval, sub-agents."
+            why: "Compaction, note-taking, just-in-time retrieval, sub-agents."
           - name: Anthropic — Writing effective tools for AI agents
             url: https://www.anthropic.com/research/writing-tools-for-agents
             meta:
@@ -291,16 +276,3 @@ going_further:
             why: real production coding-agent harnesses.
           - title: "**[Aider](https://github.com/Aider-AI/aider)** and **[OpenHands](https://github.com/OpenHands/OpenHands)**"
             why: mature open-source coding agents.
-      - group: Papers
-        note: (the Library lists them in reading order)
-        resources:
-          - title: "[ReAct](https://arxiv.org/abs/2210.03629)"
-          - title: "[Reflexion](https://arxiv.org/abs/2303.11366)"
-          - title: "[Toolformer](https://arxiv.org/abs/2302.04761)"
-          - title: "[Generative Agents](https://arxiv.org/abs/2304.03442)"
-          - title: "[MemGPT](https://arxiv.org/abs/2310.08560)"
-          - title: "[CoALA](https://arxiv.org/abs/2309.02427) (the memory taxonomy)"
-          - title: "[SWE-agent](https://arxiv.org/abs/2405.15793) (the ACI)"
-          - title: "[CodeAct](https://arxiv.org/abs/2402.01030)"
-          - title: "[LLMs Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798)"
-          - title: "Optional: [Tree of Thoughts](https://arxiv.org/abs/2305.10601), [Plan-and-Solve](https://arxiv.org/abs/2305.04091), [ReWOO](https://arxiv.org/abs/2305.18323), [LLMCompiler](https://arxiv.org/abs/2312.04511), [Self-Consistency](https://arxiv.org/abs/2203.11171)"
